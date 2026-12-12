@@ -255,6 +255,36 @@ def textur_toenen(obj, farbe, kontrast=1.0, ordner=None, loecher=None):
     saubere_materialien(obj, neu, loecher=loecher)
 
 
+def tupfen(obj, farbe, anteil=0.25, staerke=0.55, korn=24, seed=1):
+    """Streut unregelmäßige Flecken in `farbe` über das Bild des Objekts
+    (z. B. Mehlstaub). `anteil` ist der bedeckte Anteil, `korn` die Größe
+    des Rasters, aus dem die Flecken weich vergrößert werden."""
+    bild = _bild(obj) or next(n.image for n in obj.material_slots[0].material.node_tree.nodes if n.type == "TEX_IMAGE")
+    w, h = bild.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    bild.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    zufall = np.random.default_rng(seed)
+
+    def weich(raster):
+        # Raster auf Bildgröße vergrößern und mehrfach verwischen: runde Flecken.
+        block = (h // raster.shape[0] + 1, w // raster.shape[1] + 1)
+        m = np.kron(raster, np.ones(block, np.float32))[:h, :w]
+        k = max(3, block[0])
+        for _ in range(3):
+            m = (np.cumsum(np.pad(m, ((k, 0), (0, 0)), mode="edge"), axis=0)[k:] - np.cumsum(np.pad(m, ((k, 0), (0, 0)), mode="edge"), axis=0)[:-k]) / k
+            m = (np.cumsum(np.pad(m, ((0, 0), (k, 0)), mode="edge"), axis=1)[:, k:] - np.cumsum(np.pad(m, ((0, 0), (k, 0)), mode="edge"), axis=1)[:, :-k]) / k
+        return m
+
+    maske = 0.7 * weich(zufall.random((korn, korn)).astype(np.float32)) \
+        + 0.3 * weich(zufall.random((korn * 3, korn * 3)).astype(np.float32))
+    schwelle = np.quantile(maske, 1.0 - anteil)
+    deck = np.clip((maske - schwelle) / max(1e-3, 1.0 - schwelle) * 2.5, 0, 1) * staerke
+    px[:, :, :3] = px[:, :, :3] * (1 - deck[:, :, None]) + np.array(farbe, np.float32) * deck[:, :, None]
+    bild.pixels.foreach_set(px.ravel())
+    bild.pack()
+
+
 def augenfarbe(obj, farbe):
     pfad = os.path.join(bpy.utils.user_resource("EXTENSIONS"), ".user", "user_default", "mpfb",
                         "data", "eyes", "materials", farbe + "_eye.png")

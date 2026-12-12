@@ -63,8 +63,7 @@ func _fels(gelaende: Node3D, ort: Vector3, groesse: Vector3, zufall: RandomNumbe
 	kugel.height = 1.0
 	kugel.radial_segments = 12
 	kugel.rings = 7
-	var ton := zufall.randf_range(-0.05, 0.05)
-	kugel.material = _stoff(FELS + Color(ton, ton, ton), 0.95)
+	kugel.material = _felsstoff()
 	fels.mesh = kugel
 	fels.scale = groesse
 	fels.rotation = Vector3(zufall.randf_range(-0.2, 0.2), zufall.randf() * TAU, zufall.randf_range(-0.2, 0.2))
@@ -90,6 +89,15 @@ func _fels(gelaende: Node3D, ort: Vector3, groesse: Vector3, zufall: RandomNumbe
 		koerper.add_child(form)
 		gelaende.add_child(koerper)
 		koerper.global_position = ort
+
+
+var _fels_stoff: StandardMaterial3D
+
+
+func _felsstoff() -> StandardMaterial3D:
+	if _fels_stoff == null:
+		_fels_stoff = Burg.steinstoff(FELS, 0.35, false)
+	return _fels_stoff
 
 
 func _stoff(farbe: Color, rauheit: float) -> StandardMaterial3D:

@@ -67,6 +67,7 @@ def faerben(teile):
         n = name.lower()
         if "sweater" in n:
             figur.textur_toenen(obj, KITTEL, kontrast=0.8)
+            figur.tupfen(obj, (0.93, 0.92, 0.88), anteil=0.2, staerke=0.5, korn=14)  # Mehlstaub
         elif "pants" in n:
             figur.textur_toenen(obj, HOSE)
         elif "boots" in n:
@@ -97,6 +98,19 @@ def zubehoer(rig, teile):
                         hoehen, [0.012 + 0.007 * i for i in range(7)])
     figur.dicke(rock, 0.006)
     weiche.append(figur.setze(rock, m.stoff("Kittel", KITTEL)))
+    # Mehlstaub auch auf dem Kittelsaum: helle Flecken als zweites Material
+    staub = figur.huelle(np.vstack([m.rumpf, figur.punkte(teil(teile, "pants"))]), (huefte.x, huefte.y),
+                         hoehen[2:5], [0.012 + 0.007 * i + 0.002 for i in range(2, 5)], segmente=24)
+    for i, p in enumerate(staub.data.polygons):
+        p.select = i % 5 in (0, 2)
+    import bmesh as _bm
+    b = _bm.new()
+    b.from_mesh(staub.data)
+    weg = [f for i, f in enumerate(b.faces) if i % 5 not in (0, 2)]
+    _bm.ops.delete(b, geom=weg, context="FACES")
+    b.to_mesh(staub.data)
+    b.free()
+    weiche.append(figur.setze(staub, m.stoff("Mehl", (0.9, 0.89, 0.85), 1.0)))
 
     # Gürtel mit Schnalle.
     guertel = figur.huelle(m.rumpf, (huefte.x, huefte.y), [gz - 0.016, gz + 0.016], 0.016)

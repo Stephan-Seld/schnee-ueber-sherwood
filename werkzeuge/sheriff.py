@@ -46,6 +46,18 @@ def mensch():
         "proportions": 0.55,
         "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0},
     })
+    # Lange, spitze Nase und hagere Wangen wie im Figurenblatt.
+    info["targets"] = [
+        {"target": "nose-scale-depth-incr", "value": 0.9},
+        {"target": "nose-scale-vert-incr", "value": 0.5},
+        {"target": "nose-hump-incr", "value": 0.6},
+        {"target": "nose-point-width-decr", "value": 0.7},
+        {"target": "nose-point-down", "value": 0.35},
+        {"target": "l-cheek-volume-decr", "value": 0.6},
+        {"target": "r-cheek-volume-decr", "value": 0.6},
+        {"target": "chin-triangle", "value": 0.5},
+        {"target": "eyebrows-angle-down", "value": 0.4},
+    ]
     info["eyebrows"] = "eyebrow004.mhclo"
     info["skin_mhmat"] = "middleage_caucasian_male.mhmat"
     info["hair"] = "short02.mhclo"

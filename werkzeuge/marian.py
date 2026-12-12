@@ -113,10 +113,12 @@ def zubehoer(rig, teile):
                           [0.03, 0.045, 0.04, 0.022], max_radius=0.12)
     figur.dicke(kragen, 0.014)
     weiche.append(figur.setze(kragen, m.stoff("Fell", FELL, 1.0)))
-    kapuze = figur.kugel(0.075, 16, 10)
-    figur.verforme(kapuze, lambda v: Vector((v.x * 1.25, v.y * 0.75, v.z * 0.9 - 0.4 * max(-v.z, 0))))
-    weiche.append(figur.setze(kapuze, m.stoff("Kapuze", KAPUZE),
-                              Vector((hals.x, m.hinten(hu - 0.05) + 0.045, hu - 0.04))))
+    # Zurückgeschlagene Kapuze: liegt in weichen Falten um den Nacken und
+    # fällt hinten auf den Strickumhang; vorn offen.
+    kapuze = figur.huelle(m.vr, (hals.x, hals.y), [hu + 0.03, hu - 0.01, hu - 0.05, hu - 0.09, hu - 0.13],
+                          [0.045, 0.07, 0.08, 0.065, 0.03], max_radius=0.15, luecke=120)
+    figur.dicke(kapuze, 0.012)
+    weiche.append(figur.setze(kapuze, m.stoff("Kapuze", KAPUZE)))
 
     # Gürtel mit Schnalle und herabhängendem Ende.
     guertel = figur.huelle(m.vr, (huefte.x, huefte.y), [gz - 0.017, gz + 0.017], 0.008, max_radius=0.2)

@@ -151,18 +151,28 @@ def zubehoer(rig, teile):
     weiche.append(figur.setze(figur.quader(0.05, 0.12, 0.11), m.stoff("Leder", LEDER, 0.7),
                               Vector((rechts_x - 0.035, huefte.y - 0.05, gz - 0.08))))
 
-    # Sack auf dem Rücken, über die linke Schulter, Hals oben zusammengedreht.
+    # Sack auf dem Rücken: unten bauchig, oben zusammengerafft und gebunden,
+    # der Hals zeigt zur linken Schulter.
     ruecken = m.hinten(hu - 0.25)
-    sack_mitte = Vector((brust.x + 0.09, ruecken + 0.17, hu - 0.24))
-    sack = figur.kugel(0.2, 20, 14)
-    figur.verforme(sack, lambda v: Vector((v.x * 0.95, v.y * 0.75, v.z * 1.15 + 0.15 * max(-v.z, 0) - 0.12 * max(v.z, 0))))
-    starre_ruecken.append(figur.setze(sack, m.stoff("Sackleinen", SACKLEINEN, 1.0), sack_mitte, (0, -12, 0)))
+    sack_mitte = Vector((brust.x + 0.08, ruecken + 0.2, hu - 0.27))
+    sack = figur.kugel(0.2, 24, 16)
+
+    def bauchig(v):
+        unten = max(-v.z, 0.0) / 0.2
+        oben = max(v.z, 0.0) / 0.2
+        breite = 1.0 + 0.3 * unten - 0.45 * oben * oben
+        beule = 1.0 + 0.06 * math.sin(7 * math.atan2(v.y, v.x)) * (1 - oben)
+        return Vector((v.x * breite * beule, v.y * 0.8 * breite * beule, v.z * 1.25))
+    figur.verforme(sack, bauchig)
+    leinen = m.stoff("Sackleinen", SACKLEINEN, 1.0)
+    starre_ruecken.append(figur.setze(sack, leinen, sack_mitte, (0, -10, 0)))
     schulter = figur.knochen(rig, "upperarm_l")[0]
-    hals_pfad = [sack_mitte + Vector((0, -0.02, 0.2)),
-                 Vector((schulter.x - 0.03, ruecken + 0.06, hu + 0.0)),
-                 Vector((schulter.x - 0.05, m.vorn(hu - 0.05, schulter.x - 0.05) - 0.03, hu - 0.06))]
-    starre_ruecken.append(figur.setze(figur.rohr(hals_pfad, [0.05, 0.035, 0.03], 10),
-                                      m.stoff("Sackleinen", SACKLEINEN, 1.0)))
+    hals_pfad = [sack_mitte + Vector((0.0, -0.01, 0.22)), sack_mitte + Vector((0.02, -0.03, 0.29)),
+                 Vector((schulter.x - 0.07, ruecken + 0.08, hu - 0.06))]
+    starre_ruecken.append(figur.setze(figur.rohr(hals_pfad, [0.07, 0.045, 0.06], 12), leinen))
+    knoten = figur.rohr([sack_mitte + Vector((0.07 * math.cos(w), 0.07 * math.sin(w) - 0.01, 0.25))
+                         for w in np.linspace(0, 2 * math.pi, 17)], 0.012, 6)
+    starre_ruecken.append(figur.setze(knoten, m.stoff("Kordel", (0.55, 0.42, 0.25), 0.9)))
 
     # Bart, Schnurrbart, Brille.
     nase, mund, kinn = figur.gesicht(m)
