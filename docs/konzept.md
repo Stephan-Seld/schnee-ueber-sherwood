@@ -68,6 +68,11 @@ Zu Beginn wählen die Kinder, ob sie Robin oder Marian spielen.
   in Godot deutlich weniger Handarbeit brauchen und nativ schneller laufen.
 - **Offline:** kein Konto, kein Internet, kein Chat, keine Werbung, keine
   Datensammlung.
+- **Stimmen:** Gesprochen wird nur von zwei Erwachsenen (die Entwicklerin
+  bzw. der Entwickler und eine erwachsene Freundin). Kinderfiguren, Drache
+  und Erwachsene unterscheiden sich durch feste Filter je Figur
+  (Tonhöhe, Klangfarbe, Hall). Ins Repo kommen nur die gefilterten
+  Aufnahmen, die Rohaufnahmen bleiben privat. Keine Kinderstimmen.
 - **Keine Fotos der Kinder.** Die Idee, dass Kinder Fotos aus der
   Nachbarschaft einbringen, ist verworfen: Kaum ein Kind geht dafür raus.
 

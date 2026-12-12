@@ -85,3 +85,14 @@ die Fotos unter `user://probe/`.
 - `vorlagen/` – Figurenblätter als Vorlage (von Godot nicht importiert)
 - `docs/` – Konzept, Entscheidungen, Prompts, Quellen
 - `bau/` – gebaute Fassungen und Probefotos (nicht im Repo)
+
+## Lizenz
+
+- **Code** (`skripte/`, `szenen/`, `werkzeuge/`, Projektdateien): MIT, siehe
+  [LICENSE](LICENSE).
+- **Eigene Inhalte** (`docs/`, `vorlagen/`, `figuren/` außer
+  `figuren/bewegungen/`, `icon.svg`, später Sprachaufnahmen): Creative
+  Commons Namensnennung 4.0 (CC BY 4.0), siehe
+  [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt).
+- **Fremde Inhalte** (MakeHuman-Bausteine in den Figuren, Bewegungen von
+  Quaternius): CC0, siehe [docs/quellen.md](docs/quellen.md).
