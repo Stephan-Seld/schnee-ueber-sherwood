@@ -298,10 +298,17 @@ def rohr(pfad, radius, segmente=8):
     bm = bmesh.new()
     ringe = []
     radien = radius if isinstance(radius, (list, tuple)) else [radius] * len(pfad)
+    quer = None
+    achse_alt = None
     for i, p in enumerate(pfad):
         vor = pfad[min(i + 1, len(pfad) - 1)] - pfad[max(i - 1, 0)]
         achse = vor.normalized()
-        quer = achse.orthogonal().normalized()
+        if quer is None:
+            quer = achse.orthogonal().normalized()
+        else:
+            # Querachse mitführen statt neu wählen, sonst verdreht sich der Schlauch.
+            quer = (achse_alt.rotation_difference(achse) @ quer).normalized()
+        achse_alt = achse
         quer2 = achse.cross(quer)
         ring = []
         for k in range(segmente):
@@ -574,7 +581,7 @@ def tragegurt(m, von, nach, breite=0.035, abstand=0.012, schritte=12):
             t = i / schritte
             x = von[0] + (nach[0] - von[0]) * t
             z = von[1] + (nach[1] - von[1]) * t
-            b = m.band(m.vr, z, r=0.25)
+            b = m.band(m.rumpf, z, r=0.25)
             nah = b[np.abs(b[:, 0] - x) < 0.025]
             if len(nah) == 0:
                 nah = b

@@ -6,7 +6,7 @@ die Quellen trotzdem.
 
 | Was | Woher | Lizenz |
 |---|---|---|
-| Körper, Haut, Augen, Brauen, Wimpern | MakeHuman, Paket `makehuman_system_assets` | CC0 |
+| Körper, Haut, Augen, Brauen, Wimpern, Haare `short02` (Little John, Much) | MakeHuman, Paket `makehuman_system_assets` | CC0 |
 | Haare (Robin `cortu_short_messy_hair`, Marian `elvs_unkempt_french_braid`) | MakeHuman, Paket `hair01` | CC0 |
 | Pullover (als Kittel bzw. Kleidoberteil umgefärbt) | MakeHuman, Paket `shirts01` (`toigo_fisherman_sweater`) | CC0 |
 | Hose bzw. Strumpfhose | MakeHuman, Paket `pants01` (`toigo_wool_pants`) | CC0 |

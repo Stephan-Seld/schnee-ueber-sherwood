@@ -13,8 +13,8 @@ Konto, ohne Werbung, ohne Datensammlung. Das Konzept steht in
 Grundgerüst: ein verschneiter Wald mit Platzhalter-Bäumen und Robin oder
 Marian, die dorthin laufen, wo man klickt oder tippt (und sich den Weg um die Bäume selbst suchen),
 Schneefall und eine Kamera, die von selbst folgt. Beide stehen, gehen und
-joggen mit echten Bewegungen. Little John steht auf der Lichtung und
-schaut sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
+joggen mit echten Bewegungen. Little John und Much stehen auf der Lichtung
+und schauen sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
 Pfeiltasten oder ein Gamepad.
 
 ## Werkzeuge
@@ -49,7 +49,7 @@ Figur neu bauen und ansehen:
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-$B --background --factory-startup --python werkzeuge/robin.py    # oder marian.py
+$B --background --factory-startup --python werkzeuge/robin.py    # marian.py, little_john.py, much.py
 $B --background --factory-startup --python werkzeuge/vorschau.py -- figuren/robin/robin.glb bau/vorschau/robin
 godot --headless --path . --import
 ```

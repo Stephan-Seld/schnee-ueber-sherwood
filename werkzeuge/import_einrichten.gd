@@ -15,6 +15,7 @@ const FIGUREN := {
 	"res://figuren/robin/robin.glb": "Robin/Skeleton3D",
 	"res://figuren/marian/marian.glb": "Marian/Skeleton3D",
 	"res://figuren/little_john/little_john.glb": "LittleJohn/Skeleton3D",
+	"res://figuren/much/much.glb": "Much/Skeleton3D",
 }
 const BEWEGUNGEN := "res://figuren/bewegungen/ual_standard.glb"
 const BEWEGUNGEN_SKELETT := "Rig/Skeleton3D"

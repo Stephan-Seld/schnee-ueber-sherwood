@@ -6,6 +6,7 @@ const AUSSEHEN := {
 	&"robin": preload("res://figuren/robin/robin.glb"),
 	&"marian": preload("res://figuren/marian/marian.glb"),
 	&"little_john": preload("res://figuren/little_john/little_john.glb"),
+	&"much": preload("res://figuren/much/much.glb"),
 }
 const BEWEGUNGEN := preload("res://figuren/bewegungen/ual_standard.glb")
 

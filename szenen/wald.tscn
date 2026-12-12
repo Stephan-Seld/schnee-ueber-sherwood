@@ -133,6 +133,10 @@ shape = SubResource("boden_form")
 transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 2.5, 0, -1.5)
 wer = &"little_john"
 
+[node name="Much" parent="Gelaende" instance=ExtResource("4_begleiter")]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -2.2, 0, -0.8)
+wer = &"much"
+
 [node name="Schneedecke" type="MeshInstance3D" parent="."]
 mesh = SubResource("schneedecke")
 
