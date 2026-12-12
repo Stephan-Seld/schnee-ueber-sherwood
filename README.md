@@ -4,16 +4,17 @@ Ein kleines 3D-Abenteuer für Kinder der 2. Klasse: Robin Hoods Bande und
 der junge Drache Funke holen dem Weihnachtsmann die Geschenke zurück, die
 der Sheriff von Nottingham gestohlen hat.
 
-Ziel: iPad, Android-Tablets und Laptops (Windows, macOS). Offline, ohne
+Ziel: vorerst Windows und macOS (Tablets vielleicht später). Offline, ohne
 Konto, ohne Werbung, ohne Datensammlung. Das Konzept steht in
 [docs/konzept.md](docs/konzept.md).
 
 ## Stand
 
 Grundgerüst: ein verschneiter Wald mit Platzhalter-Bäumen und Robin oder
-Marian, die dorthin laufen, wo man tippt (und sich den Weg um die Bäume selbst suchen),
+Marian, die dorthin laufen, wo man klickt oder tippt (und sich den Weg um die Bäume selbst suchen),
 Schneefall und eine Kamera, die von selbst folgt. Beide stehen, gehen und
-joggen mit echten Bewegungen. Auf dem Laptop geht auch WASD, die
+joggen mit echten Bewegungen. Little John steht auf der Lichtung und
+schaut sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
 Pfeiltasten oder ein Gamepad.
 
 ## Werkzeuge
@@ -22,8 +23,9 @@ Pfeiltasten oder ein Gamepad.
   Renderer „Mobile“ auf allen Geräten
 - Export-Vorlagen 4.8 unter
   `~/Library/Application Support/Godot/export_templates/4.8.stable/`
-- Android: SDK mit `build-tools;36.1.0`, Java 21; Godot findet beides selbst
-  und legt den Test-Signaturschlüssel selbst an
+- Android (ruht, vorerst nur Windows und macOS): SDK mit
+  `build-tools;36.1.0`, Java 21; Godot findet beides selbst und legt den
+  Test-Signaturschlüssel selbst an
 
 ## Figuren
 
@@ -66,8 +68,7 @@ godot --path . -- --probe         # Selbsttest, Fotos in bau/probe/
 godot --path . -- --figur=marian  # mit Marian statt Robin
 
 godot --headless --path . --export-debug "macOS" "bau/macos/Schnee über Sherwood.app"
-godot --headless --path . --export-debug "Android" bau/android/schnee-ueber-sherwood.apk
-adb install -r bau/android/schnee-ueber-sherwood.apk
+godot --headless --path . --export-debug "Windows" "bau/windows/Schnee über Sherwood.exe"
 ```
 
 Der Selbsttest schickt die Figur quer durch den Wald, macht Fotos (auch

@@ -1,0 +1,34 @@
+extends StaticBody3D
+## Eine Figur, die nicht gespielt wird (Bande, Weihnachtsmann, Wachen …).
+## Sie steht da, atmet und dreht sich zur Spielfigur, wenn die näher kommt.
+## Weil sie ein StaticBody3D unter dem Gelände ist, plant der Wald seine
+## Wege um sie herum.
+
+@export var wer: StringName = &"little_john"
+## Ab dieser Entfernung (Meter) schaut sie die Spielfigur an.
+@export var aufmerksam_ab := 6.0
+@export var drehtempo := 3.0
+
+@onready var _koerper: Node3D = $Koerper
+@onready var _bewegung: AnimationPlayer = $Bewegung
+
+var _spielfigur: Node3D
+
+
+func _ready() -> void:
+	Figuren.zeige(wer, _koerper, _bewegung)
+	_bewegung.play(&"Idle")
+	# Nicht alle im Gleichtakt atmen lassen.
+	_bewegung.seek(randf() * _bewegung.current_animation_length)
+	_spielfigur = get_tree().get_first_node_in_group(&"spielfigur")
+
+
+func _process(delta: float) -> void:
+	if _spielfigur == null:
+		return
+	var zu := _spielfigur.global_position - global_position
+	zu.y = 0.0
+	if zu.length() > aufmerksam_ab or zu.length_squared() < 0.01:
+		return
+	var blick := atan2(-zu.x, -zu.z)
+	_koerper.rotation.y = lerp_angle(_koerper.rotation.y, blick - rotation.y, drehtempo * delta)

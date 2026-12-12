@@ -79,6 +79,11 @@ def baue_mensch(info, groesse):
         obj.select_set(True)
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    # MPFB stellt den Körper samt Hilfsgeometrie auf den Boden; ohne sie
+    # schwebt er. Die tiefste sichtbare Stelle (Sohle) kommt auf z = 0.
+    boden = min(punkte(o)[:, 2].min() for o in teile.values())
+    rig.location.z -= boden
+    bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
     return rig, teile
 
 
@@ -141,6 +146,24 @@ def punkte(*objekte):
         mw = np.array(obj.matrix_world)
         alle.append(co @ mw[:3, :3].T + mw[:3, 3])
     return np.vstack(alle)
+
+
+ARM = ("upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky")
+
+
+def punkte_rumpf(*objekte):
+    """Wie `punkte`, aber ohne Arme und Hände (nach den Knochengewichten).
+    So lassen sich Rumpf und Beine messen, ohne dass die abgespreizten Arme
+    der Grundhaltung mitzählen."""
+    alle = []
+    for obj in objekte:
+        arm = {g.index for g in obj.vertex_groups if g.name.startswith(ARM)}
+        mw = obj.matrix_world
+        for v in obj.data.vertices:
+            anteil = sum(g.weight for g in v.groups if g.group in arm)
+            if anteil < 0.5:
+                alle.append(tuple(mw @ v.co))
+    return np.array(alle)
 
 
 def knochen(rig, name):
@@ -367,10 +390,14 @@ def _konvexe_radien(punkte2d, segmente):
 
 
 def huelle(quellen, mitte, hoehen, abstand, segmente=32, band=0.012, max_radius=None, glaettung=1,
-           konvex=True):
+           konvex=True, luecke=0.0, ringe_zurueck=False):
     """Röhre, die sich in den angegebenen Höhen um die Punkte `quellen`
     legt (plus `abstand`, Zahl oder Liste je Höhe). Für Gürtel, Schal,
-    Umhang und Rocksaum."""
+    Umhang und Rocksaum.
+
+    `luecke` (Grad) lässt vorn eine Öffnung, z. B. für eine offene Weste.
+    Mit `ringe_zurueck` gibt es zusätzlich die Ringe als Punktlisten
+    zurück; Punkte in der Lücke sind dort None."""
     cx, cy = mitte
     abstaende = abstand if isinstance(abstand, (list, tuple)) else [abstand] * len(hoehen)
     rel = quellen[:, :2] - np.array([cx, cy])
@@ -414,11 +441,44 @@ def huelle(quellen, mitte, hoehen, abstand, segmente=32, band=0.012, max_radius=
             rr = radien[k] + extra
             ring.append(bm.verts.new((cx + rr * math.cos(a), cy + rr * math.sin(a), z)))
         ringe.append(ring)
+    def offen(k):
+        a = (k + 1) / segmente * 2 * math.pi - math.pi  # Mitte zwischen Punkt k und k+1
+        return abs((a + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) < math.radians(luecke)
+
+    def punkt_offen(k):
+        return luecke and offen(k) and offen((k - 1) % segmente)
+
     for a, b in zip(ringe, ringe[1:]):
         for k in range(segmente):
+            if luecke and offen(k):
+                continue
             bm.faces.new((a[k], a[(k + 1) % segmente], b[(k + 1) % segmente], b[k]))
+    koordinaten = [[None if punkt_offen(k) else Vector(v.co) for k, v in enumerate(r)] for r in ringe]
+    if luecke:
+        lose = [v for v in bm.verts if not v.link_faces]
+        bmesh.ops.delete(bm, geom=lose, context="VERTS")
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return _objekt("Huelle", bm)
+    obj = _objekt("Huelle", bm)
+    return (obj, koordinaten) if ringe_zurueck else obj
+
+
+def kanten(ringe):
+    """Aus den Ringen einer Hülle mit Lücke: linke und rechte Vorderkante
+    (je eine Punktliste von oben nach unten) und der untere Saum."""
+    links, rechts = [], []
+    for ring in ringe:
+        n = len(ring)
+        offen = [p is None for p in ring]
+        for k in range(n):
+            if offen[k] and not offen[(k + 1) % n]:
+                rechts.append(ring[(k + 1) % n])
+            if offen[k] and not offen[(k - 1) % n]:
+                links.append(ring[(k - 1) % n])
+    saum = ringe[-1]
+    n = len(saum)
+    start = next(k for k in range(n) if saum[k] is None and saum[(k + 1) % n] is not None)
+    saumlinie = [saum[(start + 1 + i) % n] for i in range(n) if saum[(start + 1 + i) % n] is not None]
+    return links, rechts, saumlinie
 
 
 def verforme(obj, f):
@@ -455,6 +515,7 @@ class Mass:
         self.rig = rig
         self.vk = punkte(koerper)
         self.vr = np.vstack([self.vk] + [punkte(k) for k in kleider])
+        self.rumpf = punkte_rumpf(koerper, *kleider)
         self.hals = knochen(rig, "neck_01")[0]
         self.brust = knochen(rig, "spine_03")[0]
         self.taille = knochen(rig, "spine_01")[0]

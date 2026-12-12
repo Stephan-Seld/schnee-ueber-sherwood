@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://skripte/wald.gd" id="1_wald"]
 [ext_resource type="PackedScene" path="res://szenen/spielfigur.tscn" id="2_figur"]
 [ext_resource type="Script" path="res://skripte/kamera.gd" id="3_kamera"]
+[ext_resource type="PackedScene" path="res://szenen/begleiter.tscn" id="4_begleiter"]
 
 [sub_resource type="ProceduralSkyMaterial" id="himmel_material"]
 sky_top_color = Color(0.5, 0.6, 0.74, 1)
@@ -122,6 +123,10 @@ navigation_mesh = SubResource("begehbar")
 [node name="Form" type="CollisionShape3D" parent="Gelaende/Boden"]
 position = Vector3(0, -0.5, 0)
 shape = SubResource("boden_form")
+
+[node name="LittleJohn" parent="Gelaende" instance=ExtResource("4_begleiter")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 2.5, 0, -1.5)
+wer = &"little_john"
 
 [node name="Schneedecke" type="MeshInstance3D" parent="."]
 mesh = SubResource("schneedecke")

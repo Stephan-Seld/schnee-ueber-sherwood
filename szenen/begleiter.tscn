@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/begleiter.gd" id="1_skript"]
+
+[sub_resource type="CapsuleShape3D" id="form"]
+radius = 0.3
+height = 1.6
+
+[node name="Begleiter" type="StaticBody3D"]
+script = ExtResource("1_skript")
+
+[node name="Form" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("form")
+
+[node name="Koerper" type="Node3D" parent="."]
+
+[node name="Bewegung" type="AnimationPlayer" parent="."]

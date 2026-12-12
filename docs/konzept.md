@@ -60,7 +60,9 @@ Zu Beginn wählen die Kinder, ob sie Robin oder Marian spielen.
 
 ## Entscheidungen
 
-- **Geräte:** iPad, Android-Tablets, Laptops (Windows, macOS).
+- **Geräte:** vorerst nur Laptops und Rechner mit Windows und macOS
+  (entschieden am 12.12.2026). iPad und Android-Tablets kommen vielleicht
+  später; die Steuerung per Tippen bleibt deshalb erhalten.
 - **Engine:** Godot 4, ein Renderer („Mobile“) für alle Geräte, Licht
   vorab gebacken. Tauri wurde verworfen, weil natürliche, animierte Figuren
   in Godot deutlich weniger Handarbeit brauchen und nativ schneller laufen.
