@@ -104,3 +104,13 @@ zur gewählten Figur passende.
 | k4_11 | Sheriff | Danke! Es tut mir leid, dass ich alles gestohlen habe. |
 | k4_12 | Weihnachtsmann | Teilen ist schöner als stehlen. |
 | k4_13 | Alle | Frohe Weihnachten! |
+
+## Bilderbuch-Seiten (Erzählstimme, ohne Filter)
+
+| Kennung | Wer | Satz |
+|---|---|---|
+| seite_1 | Erzählstimme | Kurz vor Weihnachten liegt viel Schnee im Wald von Sherwood. Robin, Marian, Little John und Much wohnen hier – und heute wollen sie üben. |
+| seite_2 | Erzählstimme | Am nächsten Morgen machen sich die Freunde auf den Weg. Irgendwo im Wald soll eine Höhle sein … |
+| seite_3 | Erzählstimme | Hinter den Felsen liegt die Burg Nottingham. Dort hat der Sheriff die Geschenke versteckt. |
+| seite_4 | Erzählstimme | Endlich ist Heiligabend. Die Sterne funkeln, und im Dorf brennen die Lichter. |
+| seite_5 | Erzählstimme | Und der Sheriff? Der hat zum ersten Mal ein Geschenk bekommen. Frohe Weihnachten! |

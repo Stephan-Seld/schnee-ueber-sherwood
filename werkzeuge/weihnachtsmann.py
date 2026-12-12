@@ -74,7 +74,7 @@ def faerben(teile):
         elif "pants" in n:
             figur.textur_toenen(obj, HOSE)
         elif "boots" in n:
-            figur.textur_toenen(obj, STIEFEL, kontrast=0.6)
+            figur.textur_toenen(obj, STIEFEL, kontrast=0.4, loecher=False)
         elif "gloves" in n:
             figur.textur_toenen(obj, HANDSCHUH, kontrast=0.6)
         elif "short02" in n or "eyebrow" in n:

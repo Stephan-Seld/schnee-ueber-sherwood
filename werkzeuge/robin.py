@@ -78,7 +78,7 @@ def faerben(teile):
         elif "pants" in n:
             figur.textur_toenen(obj, HOSE)
         elif "boots" in n:
-            figur.textur_toenen(obj, STIEFEL, kontrast=0.6)
+            figur.textur_toenen(obj, STIEFEL, kontrast=0.4, loecher=False)
         elif "gloves" in n:
             figur.textur_toenen(obj, HANDSCHUHE, kontrast=0.5)
         elif "hair" in n:
@@ -148,9 +148,10 @@ def zubehoer(rig, teile):
                               hutboden + Vector((rx * 0.92, ry * 0.25, 0.03)), (-52, 22, 0)))
 
     # Schulterumhang, Fellkragen, Kapuze hinten.
-    umhang = figur.huelle(vr, (brust.x, brust.y),
-                          [hu + 0.005, hu - 0.03, hu - 0.07, hu - 0.11, hu - 0.15, hu - 0.19],
-                          [0.012, 0.018, 0.022, 0.026, 0.03, 0.034], max_radius=0.25)
+    # fällt über die Schultern bis knapp über die Ellbogen und weitet sich
+    hoehen = [hu + 0.005 - 0.034 * i for i in range(8)]
+    umhang = figur.huelle(vr, (brust.x, brust.y), hoehen,
+                          [0.012 + 0.06 * (i / 7) ** 1.6 for i in range(8)], max_radius=0.31)
     figur.dicke(umhang, 0.008)
     weiche.append(figur.setze(umhang, stoff("Umhang", UMHANG)))
     kragen = figur.huelle(vk, (hals.x, hals.y), [hu - 0.03, hu - 0.012, hu + 0.008],
@@ -167,7 +168,7 @@ def zubehoer(rig, teile):
                          [0.016, 0.032, 0.03, 0.014], max_radius=0.085)
     figur.dicke(schal, 0.006)
     weiche.append(figur.setze(schal, stoff("Schal", SCHAL)))
-    ende = figur.quader(0.065, 0.022, 0.24)
+    ende = figur.schalende(0.065, 0.022, 0.24)
     weiche.append(figur.setze(ende, stoff("Schal", SCHAL),
                               Vector((hals.x + 0.05, vorn(hu - 0.13, hals.x + 0.05) - 0.03, hu - 0.12)),
                               (8, 0, 6)))

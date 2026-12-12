@@ -140,7 +140,7 @@ def koerper_bauen():
         sv.radius = (r, r)
     me.skin_vertices[0].data[namen.index("becken")].use_root = True
     sub = obj.modifiers.new("Glatt", "SUBSURF")
-    sub.levels = 2
+    sub.levels = 3  # feiner, damit die Grenze des goldenen Bauchs glatter wird
     with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj]):
         bpy.ops.object.modifier_apply(modifier=skin.name)
         bpy.ops.object.modifier_apply(modifier=sub.name)

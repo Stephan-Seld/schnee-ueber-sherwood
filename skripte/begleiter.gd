@@ -28,6 +28,9 @@ var _tempo := 1.6
 var _folgt: Node3D
 var _neu_planen := 0.0
 var _pustet := false
+var _rauch_in := 2.0  # Sekunden bis zum nächsten Rauchwölkchen (nur Funke)
+var _kopf_knochen := -1
+var _skelett: Skeleton3D
 
 
 func _ready() -> void:
@@ -36,6 +39,10 @@ func _ready() -> void:
 	# Nicht alle im Gleichtakt atmen lassen.
 	_bewegung.seek(randf() * _bewegung.current_animation_length)
 	_spielfigur = get_tree().get_first_node_in_group(&"spielfigur")
+	if wer == &"funke":
+		_skelett = _koerper.find_child("Skeleton3D", true, false) as Skeleton3D
+		if _skelett:
+			_kopf_knochen = _skelett.find_bone("kopf")
 
 
 func spiele(art: StringName, ueberblenden := 0.3) -> void:
@@ -136,6 +143,8 @@ func _plane(ort: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
+	if _kopf_knochen >= 0:
+		_rauche(delta)
 	if _folgt:
 		_neu_planen -= delta
 		var abstand := Vector2(_folgt.global_position.x - global_position.x, _folgt.global_position.z - global_position.z).length()
@@ -182,6 +191,52 @@ func _halt() -> void:
 func _schaue_nach(ort: Vector3) -> void:
 	var zu := ort - global_position
 	_koerper.rotation.y = atan2(-zu.x, -zu.z) - rotation.y
+
+
+## Funke pustet ab und zu kleine Rauchwölkchen aus den Nüstern – außer
+## wenn er friert (sein Feuer ist dann aus).
+func _rauche(delta: float) -> void:
+	_rauch_in -= delta
+	if _rauch_in > 0.0 or not visible:
+		return
+	_rauch_in = randf_range(2.5, 4.5)
+	if _bewegung.current_animation == &"frieren":
+		return
+	var kopf := _skelett.global_transform * _skelett.get_bone_global_pose(_kopf_knochen)
+	var nase := kopf.origin + kopf.basis.y.normalized() * 0.5 + kopf.basis.z.normalized() * 0.02
+	var wolken := CPUParticles3D.new()
+	wolken.amount = 9
+	wolken.lifetime = 1.4
+	wolken.one_shot = true
+	wolken.explosiveness = 0.7
+	wolken.direction = Vector3.UP
+	wolken.spread = 25.0
+	wolken.gravity = Vector3(0, 0.25, 0)
+	wolken.initial_velocity_min = 0.15
+	wolken.initial_velocity_max = 0.35
+	wolken.scale_amount_min = 0.6
+	wolken.scale_amount_max = 1.2
+	var kurve := Curve.new()
+	kurve.add_point(Vector2(0, 0.4))
+	kurve.add_point(Vector2(1, 2.2))
+	wolken.scale_amount_curve = kurve
+	var verlauf := Gradient.new()
+	verlauf.set_color(0, Color(0.62, 0.62, 0.66, 0.85))
+	verlauf.set_color(1, Color(0.78, 0.78, 0.82, 0.0))
+	wolken.color_ramp = verlauf
+	var kugel := SphereMesh.new()
+	kugel.radius = 0.065
+	kugel.height = 0.13
+	var weich := StandardMaterial3D.new()
+	weich.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	weich.vertex_color_use_as_albedo = true
+	weich.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	kugel.material = weich
+	wolken.mesh = kugel
+	get_parent().add_child(wolken)
+	wolken.global_position = nase
+	wolken.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(wolken.queue_free)
 
 
 ## Ein Feuerstrahl aus dem Maul zum Ziel.

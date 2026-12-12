@@ -193,7 +193,7 @@ def _bild(obj):
     return knoten.image if knoten else None
 
 
-def saubere_materialien(obj, bild=None, rauheit=0.85):
+def saubere_materialien(obj, bild=None, rauheit=0.85, loecher=None):
     """Ersetzt das MPFB-Material durch ein schlichtes, das glTF versteht:
     Principled BSDF mit Farbbild, Alpha nur für Haare, Brauen, Wimpern."""
     bild = bild or _bild(obj)
@@ -209,7 +209,9 @@ def saubere_materialien(obj, bild=None, rauheit=0.85):
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = bild
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    if any(w in obj.name.lower() for w in DURCHSICHTIG) or _hat_loecher(bild):
+    if loecher is None:
+        loecher = any(w in obj.name.lower() for w in DURCHSICHTIG) or _hat_loecher(bild)
+    if loecher:
         nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
         mat.surface_render_method = "DITHERED"
     obj.data.materials.clear()
@@ -225,7 +227,7 @@ def _hat_loecher(bild):
     return float((px[3::4] < 0.5).mean()) > 0.005
 
 
-def textur_toenen(obj, farbe, kontrast=1.0, ordner=None):
+def textur_toenen(obj, farbe, kontrast=1.0, ordner=None, loecher=None):
     """Färbt das Kleidungsbild in `farbe` um und behält dabei das Muster
     (Strick, Leder, Haarsträhnen) als Helligkeitsverlauf."""
     alt = _bild(obj)
@@ -246,8 +248,11 @@ def textur_toenen(obj, farbe, kontrast=1.0, ordner=None):
         neu.filepath_raw = os.path.join(ordner, neu.name + ".png")
         neu.file_format = "PNG"
         neu.save()
+    if loecher is False:
+        px[:, 3] = 1.0
+        neu.pixels.foreach_set(px.ravel())
     neu.pack()
-    saubere_materialien(obj, neu)
+    saubere_materialien(obj, neu, loecher=loecher)
 
 
 def augenfarbe(obj, farbe):
@@ -323,6 +328,23 @@ def rohr(pfad, radius, segmente=8):
     bm.faces.new(ringe[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return _objekt("Rohr", bm)
+
+
+def schalende(breite, dicke, laenge, fransen=6):
+    """Herabhängendes Schalende: läuft nach unten etwas schmaler zu, biegt
+    sich leicht nach vorn und hat unten Fransen. Mitte bei z=0."""
+    streifen = quader(breite, dicke, laenge)
+    for v in streifen.data.vertices:
+        t = (laenge / 2 - v.co.z) / laenge  # 0 oben, 1 unten
+        v.co.x *= 1.0 - 0.2 * t
+        v.co.y -= 0.025 * t * t
+    teile = [streifen]
+    for i in range(fransen):
+        x = (i - (fransen - 1) / 2) * breite * 0.8 / fransen
+        franse = quader(breite * 0.08, dicke * 0.6, 0.045)
+        verschiebe(franse, Vector((x, -0.025, -laenge / 2 - 0.02)))
+        teile.append(franse)
+    return vereine(teile, "Schalende")
 
 
 def feder(laenge, breite):

@@ -76,7 +76,7 @@ def faerben(teile):
         elif "pants" in n:
             figur.textur_toenen(obj, SOCKEN, kontrast=0.8)
         elif "shoes" in n:
-            figur.textur_toenen(obj, SANDALEN, kontrast=0.6)
+            figur.textur_toenen(obj, SANDALEN, kontrast=0.4, loecher=False)
         elif "short02" in n:
             figur.textur_toenen(obj, HAARE, kontrast=1.1)
         elif "high-poly" in n:
@@ -127,7 +127,7 @@ def zubehoer(rig, teile):
                          [0.025, 0.045, 0.042, 0.02], max_radius=0.11)
     figur.dicke(schal, 0.008)
     weiche.append(figur.setze(schal, m.stoff("Schal", SCHAL, 1.0)))
-    ende = figur.quader(0.075, 0.03, 0.27)
+    ende = figur.schalende(0.075, 0.03, 0.27)
     weiche.append(figur.setze(ende, m.stoff("Schal", SCHAL, 1.0),
                               Vector((hals.x + 0.07, m.vorn(hu - 0.15, hals.x + 0.07) - 0.045, hu - 0.14)),
                               (6, 0, 4)))

@@ -72,7 +72,7 @@ def faerben(teile):
         elif "pants" in n:
             figur.textur_toenen(obj, STRUMPF, kontrast=0.6)
         elif "boots" in n:
-            figur.textur_toenen(obj, SCHUHE, kontrast=0.6)
+            figur.textur_toenen(obj, SCHUHE, kontrast=0.4, loecher=False)
         elif "short02" in n:
             figur.textur_toenen(obj, HAARE, kontrast=1.1)
         elif "high-poly" in n:
