@@ -49,7 +49,7 @@ Figur neu bauen und ansehen:
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-$B --background --factory-startup --python werkzeuge/robin.py    # außerdem marian, little_john, much, sheriff, weihnachtsmann, tuck
+$B --background --factory-startup --python werkzeuge/robin.py    # außerdem marian, little_john, much, sheriff, weihnachtsmann, tuck, wache
 $B --background --factory-startup --python werkzeuge/vorschau.py -- figuren/robin/robin.glb bau/vorschau/robin
 godot --headless --path . --import
 ```

@@ -580,9 +580,10 @@ class Mass:
         return (Vector(((s[:, 0].min() + s[:, 0].max()) / 2, (s[:, 1].min() + s[:, 1].max()) / 2, 0)),
                 (s[:, 0].max() - s[:, 0].min()) / 2, (s[:, 1].max() - s[:, 1].min()) / 2)
 
-    def stoff(self, name, farbe, rau=0.9, leuchten=0.0):
+    def stoff(self, name, farbe, rau=0.9, leuchten=0.0, metall=0.0):
         if name not in self._stoffe:
             mat = material(name, farbe, rau)
+            mat.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = metall
             if leuchten:
                 bsdf = mat.node_tree.nodes["Principled BSDF"]
                 bsdf.inputs["Emission Color"].default_value = (*_srgb_zu_linear(farbe), 1.0)
