@@ -71,8 +71,8 @@ func _nah(ordner: String, figur: Node3D, name: String) -> void:
 	var koerper := figur.get_node("Koerper") as Node3D
 	var vorn := koerper.global_basis * Vector3(0.0, 0.0, -1.0)
 	var seite := koerper.global_basis * Vector3(1.0, 0.0, 0.0)
-	var mitte := figur.global_position + Vector3(0.0, 0.85, 0.0)
-	kamera.global_position = mitte + vorn * 2.6 + seite * 1.2 + Vector3(0.0, 0.25, 0.0)
+	var mitte := figur.global_position + Vector3(0.0, 0.95, 0.0)
+	kamera.global_position = mitte + vorn * 3.1 + seite * 1.4 + Vector3(0.0, 0.25, 0.0)
 	kamera.look_at(mitte)
 	kamera.make_current()
 	await _foto(ordner, name)

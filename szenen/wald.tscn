@@ -137,6 +137,10 @@ wer = &"little_john"
 transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -2.2, 0, -0.8)
 wer = &"much"
 
+[node name="Weihnachtsmann" parent="Gelaende" instance=ExtResource("4_begleiter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -6)
+wer = &"weihnachtsmann"
+
 [node name="Schneedecke" type="MeshInstance3D" parent="."]
 mesh = SubResource("schneedecke")
 

@@ -297,7 +297,8 @@ def rohr(pfad, radius, segmente=8):
     """Schlauch entlang einer Punktliste; `radius` Zahl oder Liste."""
     bm = bmesh.new()
     ringe = []
-    radien = radius if isinstance(radius, (list, tuple)) else [radius] * len(pfad)
+    radien = [float(r) for r in radius] if isinstance(radius, (list, tuple)) else [float(radius)] * len(pfad)
+    pfad = [Vector(p) for p in pfad]
     quer = None
     achse_alt = None
     for i, p in enumerate(pfad):
@@ -531,6 +532,9 @@ class Mass:
         self.hu = self.hals.z
         self.scheitel = self.vk[:, 2].max()
         self._stoffe = {}
+        from mathutils.bvhtree import BVHTree
+        dg = bpy.context.evaluated_depsgraph_get()
+        self._flaechen = [(o, BVHTree.FromObject(o, dg)) for o in (koerper, *kleider)]
 
     def band(self, v, z, d=0.012, r=None, mitte=None):
         mitte = mitte or (self.huefte.x, self.huefte.y)
@@ -539,18 +543,34 @@ class Mass:
             sel &= np.hypot(v[:, 0] - mitte[0], v[:, 1] - mitte[1]) < r
         return v[sel]
 
-    def vorn(self, z, x=None):
-        b = self.band(self.vr, z, r=0.2)
-        if x is not None:
-            b = b[np.abs(b[:, 0] - x) < 0.03]
-        return b[:, 1].min()
+    def _strahl(self, start, richtung):
+        """Erster Treffer eines Strahls auf Körper oder Kleidung (Welt)."""
+        beste = None
+        for obj, baum in self._flaechen:
+            inv = obj.matrix_world.inverted()
+            treffer = baum.ray_cast(inv @ start, (inv.to_3x3() @ richtung).normalized())
+            if treffer[0] is not None:
+                p = obj.matrix_world @ treffer[0]
+                if beste is None or (p - start).length < (beste - start).length:
+                    beste = p
+        return beste
 
-    def hinten(self, z):
-        return self.band(self.vr, z, r=0.2)[:, 1].max()
+    # vorn/hinten: Strahl von vorn bzw. hinten auf die echte Oberfläche;
+    # aussen: am Rumpf ohne Arme (Knochengewichte), damit die abgespreizten
+    # Arme der Grundhaltung nicht mitzählen.
+    def vorn(self, z, x=None):
+        x = self.huefte.x if x is None else x
+        p = self._strahl(Vector((x, -2.0, z)), Vector((0, 1, 0)))
+        return p.y if p is not None else self.band(self.rumpf, z)[:, 1].min()
+
+    def hinten(self, z, x=None):
+        x = self.huefte.x if x is None else x
+        p = self._strahl(Vector((x, 2.0, z)), Vector((0, -1, 0)))
+        return p.y if p is not None else self.band(self.rumpf, z)[:, 1].max()
 
     def aussen(self, z, seite=1):
         """Äußerster Punkt des Rumpfs auf Höhe z; seite 1 = links (+x)."""
-        b = self.band(self.vr, z, r=0.2)[:, 0]
+        b = self.band(self.rumpf, z)[:, 0]
         return b.max() if seite > 0 else b.min()
 
     def schaedel(self):
@@ -667,7 +687,7 @@ def starr(obj, rig, knochenname):
     _an_skelett(obj, rig)
 
 
-def weich(obj, rig, koerper, steif_ab=None):
+def weich(obj, rig, koerper, steif_ab=None, staerke=1.0):
     """Übernimmt die Knochengewichte vom nächstgelegenen Körperpunkt.
     Mit `steif_ab` (Höhe) hängt alles darunter steif an der Hüfte."""
     m = obj.modifiers.new("Gewichte", "DATA_TRANSFER")
@@ -683,19 +703,20 @@ def weich(obj, rig, koerper, steif_ab=None):
         if g.name not in knochennamen:
             obj.vertex_groups.remove(g)
     if steif_ab is not None:
-        steif_unter(obj, steif_ab)
+        steif_unter(obj, steif_ab, staerke=staerke)
     _an_skelett(obj, rig)
 
 
-def steif_unter(obj, z, knochenname="pelvis", uebergang=0.12):
+def steif_unter(obj, z, knochenname="pelvis", uebergang=0.12, staerke=1.0):
     """Lässt den Teil unterhalb von `z` steif am Knochen hängen statt den
     Beinen zu folgen (lange Umhänge). Darüber bleibt die Körperbewegung,
-    dazwischen wird weich überblendet. Nach `weich()` aufrufen."""
+    dazwischen wird weich überblendet. `staerke` < 1 lässt den Stoff zum
+    Teil mit den Beinen gehen. Nach `weich()` aufrufen."""
     mw = obj.matrix_world
     ziel = obj.vertex_groups.get(knochenname) or obj.vertex_groups.new(name=knochenname)
     for v in obj.data.vertices:
         hoehe = (mw @ v.co).z
-        anteil = min(max((z - hoehe) / uebergang, 0.0), 1.0)
+        anteil = min(max((z - hoehe) / uebergang, 0.0), 1.0) * staerke
         if anteil <= 0.0:
             continue
         for g in v.groups:
