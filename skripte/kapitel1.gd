@@ -17,6 +17,12 @@ var _figur: CharacterBody3D
 var _blase: Sprechblase
 var _pfeil: Hinweis
 var _name := ""
+## Für den Selbsttest: Ort, zu dem die Figur gehen soll (hier nie).
+var wartet_auf_ort = null
+
+
+func darf_antippen(_ding: Node) -> bool:
+	return false
 
 
 func richte_ein(wald: Node3D, figur: CharacterBody3D) -> void:
@@ -132,47 +138,9 @@ func _begleiter(name: String) -> Node3D:
 
 
 func _zeige_ende() -> void:
-	var ebene := CanvasLayer.new()
-	ebene.layer = 20
-	add_child(ebene)
-	var flaeche := ColorRect.new()
-	flaeche.color = Color(1, 1, 1, 0.0)
-	flaeche.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ebene.add_child(flaeche)
-	var spalte := VBoxContainer.new()
-	spalte.set_anchors_preset(Control.PRESET_CENTER)
-	spalte.alignment = BoxContainer.ALIGNMENT_CENTER
-	spalte.add_theme_constant_override(&"separation", 34)
-	spalte.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	spalte.grow_vertical = Control.GROW_DIRECTION_BOTH
-	flaeche.add_child(spalte)
-	var titel := Label.new()
-	titel.text = "Kapitel 1 geschafft!"
-	var s := LabelSettings.new()
-	s.font_size = 80
-	s.font_color = Color(0.5, 0.13, 0.1)
-	s.outline_size = 16
-	s.outline_color = Color.WHITE
-	titel.label_settings = s
-	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	spalte.add_child(titel)
-	var nochmal := Button.new()
-	nochmal.text = "Nochmal spielen"
-	nochmal.add_theme_font_size_override(&"font_size", 48)
-	nochmal.add_theme_color_override(&"font_color", Color.WHITE)
-	nochmal.add_theme_color_override(&"font_hover_color", Color.WHITE)
-	var stil := StyleBoxFlat.new()
-	stil.bg_color = Color(0.24, 0.52, 0.26)
-	stil.border_color = Color.WHITE
-	stil.set_border_width_all(4)
-	stil.set_corner_radius_all(28)
-	stil.content_margin_left = 40
-	stil.content_margin_right = 40
-	stil.content_margin_top = 16
-	stil.content_margin_bottom = 16
-	for zustand in [&"normal", &"hover", &"pressed", &"focus"]:
-		nochmal.add_theme_stylebox_override(zustand, stil)
-	nochmal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	nochmal.pressed.connect(func() -> void: get_tree().reload_current_scene())
-	spalte.add_child(nochmal)
-	create_tween().tween_property(flaeche, "color:a", 0.55, 0.8)
+	Spielstand.speichere(1)
+	var wer := String(_figur.get("wer"))
+	Abschluss.zeige(self, "Kapitel 1 geschafft!", [
+		["Weiter zu Kapitel 2", func() -> void: Spielstand.weiter(get_tree(), wer, 2)],
+		["Nochmal spielen", func() -> void: Spielstand.weiter(get_tree(), wer, 1)],
+	])

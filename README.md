@@ -16,8 +16,11 @@ Marian, die dorthin laufen, wo man klickt oder tippt (und sich den Weg um die B�
 Schneefall und eine Kamera, die von selbst folgt. Beide stehen, gehen und
 joggen mit echten Bewegungen. Dann beginnt Kapitel 1: drei Zielscheiben und drei Äpfel treffen (Robin
 mit Pfeil und Bogen, Marian mit Schneebällen), danach kommt der
-Weihnachtsmann und erzählt vom Diebstahl. Little John, Much und Bruder Tuck
-stehen auf der Lichtung und schauen sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
+Weihnachtsmann und erzählt vom Diebstahl. In Kapitel 2 sucht die Bande
+Funkes Höhle, sammelt Holz für sein Feuer, und Funke pustet danach Eis aus
+dem Weg. Das Spiel merkt sich, welches Kapitel geschafft ist
+(`user://stand.cfg`). Little John, Much und Bruder Tuck stehen auf der
+Lichtung und schauen sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
 Pfeiltasten oder ein Gamepad.
 
 ## Werkzeuge
@@ -76,6 +79,7 @@ godot --path .                    # Spiel starten
 godot --path . -- --probe         # Selbsttest, Fotos in bau/probe/
 godot --path . -- --probe-start   # Selbsttest des Startbildschirms
 godot --path . -- --probe-kapitel1 [--figur=marian]  # spielt Kapitel 1 selbst durch
+godot --path . -- --probe-kapitel2 [--figur=marian]  # ebenso Kapitel 2
 godot --path . -- --figur=marian  # ohne Startbildschirm, mit Marian (jede Figur geht)
 
 godot --headless --path . --export-debug "macOS" "bau/macos/Schnee über Sherwood.app"

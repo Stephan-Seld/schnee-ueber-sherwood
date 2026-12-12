@@ -28,6 +28,11 @@ func _ready() -> void:
 		_baue_apfel()
 
 
+func angetippt(figur: Node3D) -> void:
+	if not ist_getroffen:
+		figur.call("ziele_auf", self)
+
+
 func treffpunkt() -> Vector3:
 	return _mitte.global_position
 

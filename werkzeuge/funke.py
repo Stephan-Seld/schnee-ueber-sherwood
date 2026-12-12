@@ -458,6 +458,52 @@ def pose_fliegen(rig):
     return pose
 
 
+def pose_frieren(rig):
+    """Zusammengerollt am Boden, Kopf auf den Vorderpfoten, zittert."""
+    def pose(t):
+        zittern = 1.5 * math.sin(2 * math.pi * t * 6)
+        d = {}
+        for s, x in (("L", 1), ("R", -1)):
+            d[f"oberarm_{s}"] = dreh(rig, f"oberarm_{s}", (1, 0, 0), -70)
+            d[f"unterarm_{s}"] = dreh(rig, f"unterarm_{s}", (1, 0, 0), 120)
+            d[f"hand_{s}"] = dreh(rig, f"hand_{s}", (1, 0, 0), -50)
+            d[f"oberschenkel_{s}"] = dreh(rig, f"oberschenkel_{s}", (1, 0, 0), -55) @ dreh(rig, f"oberschenkel_{s}", (0, 1, 0), x * -10)
+            d[f"unterschenkel_{s}"] = dreh(rig, f"unterschenkel_{s}", (1, 0, 0), 110)
+            d[f"mittelfuss_{s}"] = dreh(rig, f"mittelfuss_{s}", (1, 0, 0), -60)
+        d["bauch"] = dreh(rig, "bauch", (0, 0, 1), 6)
+        d["hals1"] = dreh(rig, "hals1", (1, 0, 0), 40) @ dreh(rig, "hals1", (0, 0, 1), 12)
+        d["hals2"] = dreh(rig, "hals2", (1, 0, 0), 25)
+        d["kopf"] = dreh(rig, "kopf", (1, 0, 0), 10 + zittern) @ dreh(rig, "kopf", (0, 0, 1), 15)
+        for i in range(1, 6):
+            d[f"schwanz{i}"] = dreh(rig, f"schwanz{i}", (0, 0, 1), 30 + zittern) @ dreh(rig, f"schwanz{i}", (1, 0, 0), 6)
+        fluegel_angelegt(rig, d, atmen=zittern)
+        return d, V((0, 0, -0.38 + 0.004 * zittern))
+    return pose
+
+
+def pose_pusten(rig):
+    """Holt Luft (Kopf zurück, Brust hebt sich) und pustet nach vorn."""
+    def pose(t):
+        if t < 0.4:
+            k = t / 0.4
+            hals, kopf, brust = -18 * k, 12 * k, 4 * k
+        else:
+            k = min(1.0, (t - 0.4) / 0.15)
+            ende = max(0.0, (t - 0.8) / 0.2)
+            hals = -18 + 40 * k - 22 * ende
+            kopf = 12 - 30 * k + 18 * ende
+            brust = 4 - 6 * k + 2 * ende
+        d = {
+            "bauch": dreh(rig, "bauch", (1, 0, 0), brust),
+            "hals1": dreh(rig, "hals1", (1, 0, 0), hals),
+            "hals2": dreh(rig, "hals2", (1, 0, 0), hals * 0.5),
+            "kopf": dreh(rig, "kopf", (1, 0, 0), kopf),
+        }
+        fluegel_angelegt(rig, d)
+        return d, V((0, 0, 0))
+    return pose
+
+
 # --- Vorschau ------------------------------------------------------------
 
 def vorschau(rig):
@@ -539,6 +585,8 @@ def main():
     bewegung(rig, "stehen_loop", 3.0, 30, pose_stehen(rig))
     bewegung(rig, "laufen_loop", 1.0, 20, pose_laufen(rig))
     bewegung(rig, "fliegen_loop", 0.8, 16, pose_fliegen(rig))
+    bewegung(rig, "frieren_loop", 2.0, 40, pose_frieren(rig))
+    bewegung(rig, "pusten", 1.2, 24, pose_pusten(rig))
 
     if "--vorschau" in sys.argv:
         vorschau(rig)

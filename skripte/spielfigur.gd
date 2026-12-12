@@ -28,6 +28,8 @@ const WURFABSTAND := 7.0
 var _ziel_aktiv := false
 var _anvisiert: Ziel  # wartet, bis die Figur nah genug ist
 var _wirft := false
+var _hinweg: Node3D  # dorthin geht die Figur, um etwas zu tun
+var _hinweg_aktion: Callable
 
 
 func _ready() -> void:
@@ -49,9 +51,10 @@ func laufe_zu(ziel: Vector3) -> void:
 	_ziel_aktiv = true
 
 
-## Ein Tipp auf den Boden bricht ein Anvisieren ab.
+## Ein Tipp auf den Boden bricht ein Anvisieren oder Hingehen ab.
 func laufe_zu_boden(ziel: Vector3) -> void:
 	_anvisiert = null
+	_hinweg = null
 	laufe_zu(ziel)
 
 
@@ -60,7 +63,39 @@ func ist_unterwegs() -> bool:
 
 
 func ist_beschaeftigt() -> bool:
-	return _ziel_aktiv or _wirft or _anvisiert != null
+	return _ziel_aktiv or _wirft or _anvisiert != null or _hinweg != null
+
+
+## Geht zu `ding`, bückt sich und ruft dann `aktion` (z. B. Holz aufheben).
+func gehe_hin_und(ding: Node3D, aktion: Callable) -> void:
+	if _wirft:
+		return
+	_anvisiert = null
+	_hinweg = ding
+	_hinweg_aktion = aktion
+	var zu := ding.global_position - global_position
+	zu.y = 0.0
+	if zu.length() < 1.1:
+		_tue_dort()
+	else:
+		laufe_zu(ding.global_position - zu.normalized() * 0.8)
+
+
+func _tue_dort() -> void:
+	var ding := _hinweg
+	_ziel_aktiv = false
+	_wirft = true  # steht still, solange sie sich bückt
+	var zu := ding.global_position - global_position
+	_koerper.rotation.y = atan2(-zu.x, -zu.z)
+	var buecken := &"PickUp_Table"
+	if _bewegung.has_animation(buecken):
+		_bewegung.play(buecken, 0.15)
+		_bewegung.speed_scale = 1.4
+	await get_tree().create_timer(0.7).timeout
+	_hinweg = null
+	_hinweg_aktion.call()
+	await get_tree().create_timer(0.3).timeout
+	_wirft = false
 
 
 ## Zielt auf `ziel` und trifft: Robin mit Pfeil und Bogen, Marian mit einem
@@ -154,10 +189,14 @@ func _physics_process(delta: float) -> void:
 	if richtung != Vector3.ZERO:
 		_ziel_aktiv = false
 		_anvisiert = null
+		_hinweg = null
 	elif _ziel_aktiv:
 		richtung = _richtung_zum_ziel()
 		if not _ziel_aktiv and _anvisiert:
 			ziele_auf(_anvisiert)
+			return
+		if not _ziel_aktiv and _hinweg:
+			_tue_dort()
 			return
 
 	velocity.x = richtung.x * tempo

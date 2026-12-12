@@ -36,6 +36,7 @@ fog_sky_affect = 0.4
 geometry_parsed_geometry_type = 1
 agent_radius = 0.5
 agent_height = 1.5
+geometry_collision_mask = 1
 
 [sub_resource type="BoxShape3D" id="boden_form"]
 size = Vector3(80, 1, 80)
@@ -144,6 +145,12 @@ wer = &"weihnachtsmann"
 [node name="Tuck" parent="Gelaende" instance=ExtResource("4_begleiter")]
 transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -5.6, 0, 1.2)
 wer = &"tuck"
+
+[node name="Funke" parent="Gelaende" instance=ExtResource("4_begleiter")]
+transform = Transform3D(-0.894, 0, -0.447, 0, 1, 0, 0.447, 0, -0.894, 10.6, 0, -18.2)
+wer = &"funke"
+start_bewegung = &"frieren"
+aufmerksam_ab = 0.0
 
 [node name="Schneedecke" type="MeshInstance3D" parent="."]
 mesh = SubResource("schneedecke")

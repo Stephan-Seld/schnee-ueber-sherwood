@@ -29,26 +29,37 @@ var _marken_tween: Tween
 func _ready() -> void:
 	_pflanze_baeume()
 	_baue_grenzen()
+	var hoehle := Hoehle.new()
+	hoehle.name = "Hoehle"
+	add_child(hoehle)
+	hoehle.baue(_gelaende)
 	_gelaende.bake_navigation_mesh(false)
 	var args := OS.get_cmdline_user_args()
+	var weiter: Dictionary = Engine.get_meta(&"weiter", {})
+	if Engine.has_meta(&"weiter"):
+		Engine.remove_meta(&"weiter")
 	if args.has("--probe"):
 		add_child(preload("res://skripte/probe.gd").new())
-	elif args.has("--probe-kapitel1"):
-		_starte_kapitel1()
-		add_child(preload("res://skripte/probe_kapitel1.gd").new())
+	elif args.has("--probe-kapitel1") or args.has("--probe-kapitel2"):
+		var n := 1 if args.has("--probe-kapitel1") else 2
+		_starte_kapitel(n)
+		add_child(load("res://skripte/probe_kapitel.gd").new())
+	elif not weiter.is_empty():
+		_figur.call("zeige", weiter.figur)
+		_starte_kapitel(weiter.kapitel)
 	elif not _hat_figur_vorgabe(args):
 		var auswahl := preload("res://skripte/auswahl.gd").new()
 		auswahl.name = "Auswahl"
 		auswahl.richte_ein(self, _figur, _kamera)
-		auswahl.gewaehlt.connect(func(_wer: StringName) -> void: _starte_kapitel1())
+		auswahl.gewaehlt.connect(func(_wer: StringName) -> void: _starte_kapitel(Spielstand.naechstes()))
 		add_child(auswahl)
 		if args.has("--probe-start"):
 			add_child(preload("res://skripte/probe_start.gd").new())
 
 
-func _starte_kapitel1() -> void:
-	var kapitel := preload("res://skripte/kapitel1.gd").new()
-	kapitel.name = "Kapitel1"
+func _starte_kapitel(n: int) -> void:
+	var kapitel: Node = load("res://skripte/kapitel%d.gd" % n).new()
+	kapitel.name = "Kapitel"
 	kapitel.richte_ein(self, _figur)
 	add_child(kapitel)
 
@@ -84,9 +95,9 @@ func _tippe(bildpunkt: Vector2, mit_marke: bool) -> void:
 	var treffer := get_world_3d().direct_space_state.intersect_ray(anfrage)
 	if treffer.is_empty():
 		return
-	if treffer.collider is Ziel:
-		if mit_marke and not treffer.collider.ist_getroffen:
-			_figur.ziele_auf(treffer.collider)
+	if treffer.collider.has_method("angetippt"):
+		if mit_marke:
+			treffer.collider.angetippt(_figur)
 		return
 	var ort: Vector3 = treffer.position
 	_figur.laufe_zu_boden(ort)
@@ -124,7 +135,7 @@ func _pflanze_baeume() -> void:
 			var drinnen := absf(ort.x) < grenze and absf(ort.z) < grenze
 			if wurf > (DICHTE_INNEN if drinnen else DICHTE_AUSSEN):
 				continue
-			if Vector2(ort.x, ort.z).length() < LICHTUNG:
+			if Vector2(ort.x, ort.z).length() < LICHTUNG or Hoehle.ist_frei(ort):
 				continue
 			var lage := Transform3D(Basis(Vector3.UP, drehung).scaled(Vector3.ONE * groesse), ort)
 			if drinnen:
