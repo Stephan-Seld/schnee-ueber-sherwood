@@ -1,0 +1,9 @@
+# Godots Zwischenspeicher, wird beim Öffnen neu erzeugt
+/.godot/
+/android/
+
+# Gebaute Fassungen und Probebilder; .gdignore hält Godot aus dem Ordner
+/bau/*
+!/bau/.gdignore
+
+.DS_Store

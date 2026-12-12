@@ -1,0 +1,201 @@
+extends Node3D
+## Der verschneite Wald. Pflanzt Platzhalter-Bäume, berechnet daraus die
+## begehbare Fläche und schickt die Spielfigur dorthin, wo getippt wird.
+
+## Kantenlänge der begehbaren Fläche in Metern; dahinter steht nur Kulisse.
+const GROESSE := 80.0
+## Bis zu dieser Entfernung vom Mittelpunkt stehen Bäume (auch außerhalb).
+const WALDRAND := 60.0
+## Freie Lichtung um den Startpunkt.
+const LICHTUNG := 7.0
+## Bäume stehen auf einem verwackelten Raster mit dieser Zellgröße.
+const ZELLE := 3.4
+## Anteil der Rasterzellen mit Baum: innen locker, damit man durchkommt.
+const DICHTE_INNEN := 0.42
+const DICHTE_AUSSEN := 0.9
+
+@onready var _gelaende: NavigationRegion3D = $Gelaende
+@onready var _baeume: MultiMeshInstance3D = $Baeume
+@onready var _randwald: MultiMeshInstance3D = $Randwald
+@onready var _figur: CharacterBody3D = $Spielfigur
+@onready var _kamera: Camera3D = $Kamera
+@onready var _marke: MeshInstance3D = $Tippmarke
+@onready var _schneefall: GPUParticles3D = $Schneefall
+
+var _marken_tween: Tween
+
+
+func _ready() -> void:
+	_pflanze_baeume()
+	_baue_grenzen()
+	_gelaende.bake_navigation_mesh(false)
+	if OS.get_cmdline_user_args().has("--probe"):
+		add_child(preload("res://skripte/probe.gd").new())
+
+
+func _process(_delta: float) -> void:
+	_schneefall.global_position = _figur.global_position + Vector3(0.0, 9.0, -3.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var maus := event as InputEventMouseButton
+	if maus and maus.button_index == MOUSE_BUTTON_LEFT and maus.pressed:
+		_tippe(maus.position, true)
+		return
+	var zug := event as InputEventMouseMotion
+	if zug and zug.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_tippe(zug.position, false)
+
+
+## Ein Tipp setzt das Ziel der Figur. Bleibt der Finger liegen und wandert,
+## läuft die Figur hinterher.
+func _tippe(bildpunkt: Vector2, mit_marke: bool) -> void:
+	var von := _kamera.project_ray_origin(bildpunkt)
+	var nach := von + _kamera.project_ray_normal(bildpunkt) * 200.0
+	var anfrage := PhysicsRayQueryParameters3D.create(von, nach, 1)
+	var treffer := get_world_3d().direct_space_state.intersect_ray(anfrage)
+	if treffer.is_empty():
+		return
+	var ort: Vector3 = treffer.position
+	_figur.laufe_zu(ort)
+	if mit_marke:
+		_zeige_marke(ort)
+
+
+func _zeige_marke(ort: Vector3) -> void:
+	_marke.global_position = Vector3(ort.x, 0.03, ort.z)
+	_marke.scale = Vector3.ONE * 0.6
+	_marke.transparency = 0.0
+	_marke.show()
+	if _marken_tween:
+		_marken_tween.kill()
+	_marken_tween = create_tween().set_parallel()
+	_marken_tween.tween_property(_marke, "scale", Vector3.ONE * 1.2, 0.6)
+	_marken_tween.tween_property(_marke, "transparency", 1.0, 0.6)
+	_marken_tween.chain().tween_callback(_marke.hide)
+
+
+func _pflanze_baeume() -> void:
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = 1224
+	var innen: Array[Transform3D] = []
+	var aussen: Array[Transform3D] = []
+	var grenze := GROESSE * 0.5
+	var schritte := int(WALDRAND / ZELLE)
+	for ix in range(-schritte, schritte + 1):
+		for iz in range(-schritte, schritte + 1):
+			var wackeln := Vector3(zufall.randf_range(-1.0, 1.0), 0.0, zufall.randf_range(-1.0, 1.0))
+			var ort := Vector3(ix, 0.0, iz) * ZELLE + wackeln * ZELLE * 0.35
+			var groesse := zufall.randf_range(0.8, 1.6)
+			var drehung := zufall.randf() * TAU
+			var wurf := zufall.randf()
+			var drinnen := absf(ort.x) < grenze and absf(ort.z) < grenze
+			if wurf > (DICHTE_INNEN if drinnen else DICHTE_AUSSEN):
+				continue
+			if Vector2(ort.x, ort.z).length() < LICHTUNG:
+				continue
+			var lage := Transform3D(Basis(Vector3.UP, drehung).scaled(Vector3.ONE * groesse), ort)
+			if drinnen:
+				innen.append(lage)
+				_gelaende.add_child(_stamm(ort, groesse))
+			else:
+				aussen.append(lage)
+	var baum := _baum_mesh()
+	_baeume.multimesh = _vielfach(baum, innen)
+	_randwald.multimesh = _vielfach(baum, aussen)
+
+
+func _vielfach(mesh: Mesh, lagen: Array[Transform3D]) -> MultiMesh:
+	var vielfach := MultiMesh.new()
+	vielfach.transform_format = MultiMesh.TRANSFORM_3D
+	vielfach.mesh = mesh
+	vielfach.instance_count = lagen.size()
+	for i in lagen.size():
+		vielfach.set_instance_transform(i, lagen[i])
+	return vielfach
+
+
+## Der Stamm samt unterster Zweige ist für die Figur ein Hindernis.
+func _stamm(ort: Vector3, groesse: float) -> StaticBody3D:
+	var koerper := StaticBody3D.new()
+	koerper.position = ort
+	var form := CollisionShape3D.new()
+	var zylinder := CylinderShape3D.new()
+	zylinder.radius = 0.55 * groesse
+	zylinder.height = 3.0
+	form.shape = zylinder
+	form.position.y = 1.5
+	koerper.add_child(form)
+	return koerper
+
+
+## Unsichtbare Wände am Rand der begehbaren Fläche.
+func _baue_grenzen() -> void:
+	var halb := GROESSE * 0.5
+	for seite in [Vector3(halb, 0, 0), Vector3(-halb, 0, 0), Vector3(0, 0, halb), Vector3(0, 0, -halb)]:
+		var wand := StaticBody3D.new()
+		var form := CollisionShape3D.new()
+		var kiste := BoxShape3D.new()
+		var quer: bool = seite.x != 0.0
+		kiste.size = Vector3(1.0, 4.0, GROESSE) if quer else Vector3(GROESSE, 4.0, 1.0)
+		form.shape = kiste
+		wand.position = seite + Vector3.UP * 2.0
+		wand.add_child(form)
+		_gelaende.add_child(wand)
+
+
+## Platzhalter-Tanne: Stamm, drei Nadelstufen, jede mit Schneekappe.
+## Drei Oberflächen, damit der ganze Wald in drei Zeichenaufrufen entsteht.
+func _baum_mesh() -> ArrayMesh:
+	var stamm := CylinderMesh.new()
+	stamm.top_radius = 0.12
+	stamm.bottom_radius = 0.18
+	stamm.height = 1.4
+	stamm.radial_segments = 8
+	stamm.rings = 1
+
+	var nadeln := []
+	var kappen := []
+	# Je Stufe: unterer Radius, Höhe, Höhe des unteren Rands.
+	for stufe in [[1.3, 1.6, 0.9], [1.0, 1.4, 1.8], [0.7, 1.2, 2.6]]:
+		var kegel := _kegel(stufe[0], stufe[1])
+		nadeln.append([kegel, Vector3(0.0, stufe[2] + stufe[1] * 0.5, 0.0)])
+		var kappe := _kegel(stufe[0] * 0.62, stufe[1] * 0.55)
+		kappen.append([kappe, Vector3(0.0, stufe[2] + stufe[1] - kappe.height * 0.5 + 0.04, 0.0)])
+
+	var mesh := ArrayMesh.new()
+	_fuege_an(mesh, [[stamm, Vector3(0.0, 0.7, 0.0)]], _material(Color(0.33, 0.22, 0.14)))
+	_fuege_an(mesh, nadeln, _material(Color(0.11, 0.26, 0.15)))
+	_fuege_an(mesh, kappen, _material(Color(0.95, 0.96, 1.0)))
+	return mesh
+
+
+func _kegel(radius: float, hoehe: float) -> CylinderMesh:
+	var kegel := CylinderMesh.new()
+	kegel.top_radius = 0.0
+	kegel.bottom_radius = radius
+	kegel.height = hoehe
+	kegel.radial_segments = 9
+	kegel.rings = 1
+	return kegel
+
+
+func _fuege_an(ziel: ArrayMesh, teile: Array, material: Material) -> void:
+	var werkzeug := SurfaceTool.new()
+	werkzeug.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for teil in teile:
+		werkzeug.append_from(teil[0], 0, Transform3D(Basis(), teil[1]))
+	werkzeug.commit(ziel)
+	ziel.surface_set_material(ziel.get_surface_count() - 1, material)
+
+
+## Nahe an der Kamera werden Bäume durchsichtig, damit sie die Figur
+## nicht verdecken. Das Rastern (dither) ist auch auf Tablets billig.
+func _material(farbe: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = farbe
+	material.roughness = 0.9
+	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	material.distance_fade_min_distance = 4.0
+	material.distance_fade_max_distance = 7.5
+	return material

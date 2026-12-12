@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/wald.gd" id="1_wald"]
+[ext_resource type="PackedScene" path="res://szenen/spielfigur.tscn" id="2_figur"]
+[ext_resource type="Script" path="res://skripte/kamera.gd" id="3_kamera"]
+
+[sub_resource type="ProceduralSkyMaterial" id="himmel_material"]
+sky_top_color = Color(0.5, 0.6, 0.74, 1)
+sky_horizon_color = Color(0.83, 0.86, 0.91, 1)
+ground_bottom_color = Color(0.86, 0.89, 0.93, 1)
+ground_horizon_color = Color(0.83, 0.86, 0.91, 1)
+
+[sub_resource type="Sky" id="himmel"]
+sky_material = SubResource("himmel_material")
+
+[sub_resource type="Environment" id="umgebung"]
+background_mode = 2
+sky = SubResource("himmel")
+ambient_light_source = 3
+ambient_light_energy = 0.9
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.4
+fog_enabled = true
+fog_light_color = Color(0.8, 0.84, 0.9, 1)
+fog_density = 0.02
+fog_sky_affect = 0.4
+
+[sub_resource type="NavigationMesh" id="begehbar"]
+geometry_parsed_geometry_type = 1
+agent_radius = 0.5
+agent_height = 1.5
+
+[sub_resource type="BoxShape3D" id="boden_form"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="FastNoiseLite" id="schnee_rauschen"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="schnee_relief"]
+width = 512
+height = 512
+seamless = true
+as_normal_map = true
+bump_strength = 3.0
+noise = SubResource("schnee_rauschen")
+
+[sub_resource type="StandardMaterial3D" id="schnee"]
+albedo_color = Color(0.92, 0.94, 0.98, 1)
+roughness = 0.85
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = SubResource("schnee_relief")
+uv1_scale = Vector3(24, 24, 24)
+
+[sub_resource type="PlaneMesh" id="schneedecke"]
+material = SubResource("schnee")
+size = Vector2(160, 160)
+
+[sub_resource type="StandardMaterial3D" id="marke_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.35, 0.9)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("marke_material")
+inner_radius = 0.22
+outer_radius = 0.32
+
+[sub_resource type="ParticleProcessMaterial" id="flocken_bewegung"]
+emission_shape = 3
+emission_box_extents = Vector3(20, 1, 20)
+direction = Vector3(0, -1, 0)
+spread = 20.0
+initial_velocity_min = 0.4
+initial_velocity_max = 0.9
+gravity = Vector3(0.15, -0.5, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.4
+turbulence_noise_scale = 4.0
+
+[sub_resource type="Gradient" id="flocke_verlauf"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="flocke_bild"]
+gradient = SubResource("flocke_verlauf")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="flocke_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("flocke_bild")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="flocke"]
+material = SubResource("flocke_material")
+size = Vector2(0.07, 0.07)
+
+[node name="Wald" type="Node3D"]
+script = ExtResource("1_wald")
+
+[node name="Umgebung" type="WorldEnvironment" parent="."]
+environment = SubResource("umgebung")
+
+[node name="Sonne" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.6, 0.75, 0)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Gelaende" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("begehbar")
+
+[node name="Boden" type="StaticBody3D" parent="Gelaende"]
+
+[node name="Form" type="CollisionShape3D" parent="Gelaende/Boden"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("boden_form")
+
+[node name="Schneedecke" type="MeshInstance3D" parent="."]
+mesh = SubResource("schneedecke")
+
+[node name="Baeume" type="MultiMeshInstance3D" parent="."]
+
+[node name="Randwald" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="Spielfigur" parent="." instance=ExtResource("2_figur")]
+position = Vector3(0, 0.05, 2)
+
+[node name="Kamera" type="Camera3D" parent="." node_paths=PackedStringArray("ziel")]
+fov = 55.0
+far = 150.0
+script = ExtResource("3_kamera")
+ziel = NodePath("../Spielfigur")
+
+[node name="Tippmarke" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("ring")
+
+[node name="Schneefall" type="GPUParticles3D" parent="."]
+position = Vector3(0, 9, -1)
+amount = 2500
+lifetime = 8.0
+preprocess = 8.0
+visibility_aabb = AABB(-22, -12, -22, 44, 14, 44)
+process_material = SubResource("flocken_bewegung")
+draw_pass_1 = SubResource("flocke")

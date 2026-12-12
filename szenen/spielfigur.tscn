@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/spielfigur.gd" id="1_skript"]
+
+[sub_resource type="CapsuleShape3D" id="form"]
+radius = 0.3
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="kittel"]
+albedo_color = Color(0.2, 0.42, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="CapsuleMesh" id="rumpf"]
+material = SubResource("kittel")
+radius = 0.27
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="haut"]
+albedo_color = Color(0.93, 0.76, 0.64, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="kopf"]
+material = SubResource("haut")
+radius = 0.17
+height = 0.34
+
+[sub_resource type="StandardMaterial3D" id="filz"]
+albedo_color = Color(0.13, 0.3, 0.15, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="muetze"]
+material = SubResource("filz")
+top_radius = 0.0
+bottom_radius = 0.19
+height = 0.32
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="leder"]
+albedo_color = Color(0.42, 0.27, 0.15, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="koecher"]
+material = SubResource("leder")
+top_radius = 0.07
+bottom_radius = 0.06
+height = 0.5
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="feder_material"]
+albedo_color = Color(0.75, 0.12, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="feder"]
+material = SubResource("feder_material")
+size = Vector3(0.03, 0.22, 0.06)
+
+[node name="Spielfigur" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_skript")
+
+[node name="Form" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("form")
+
+[node name="Koerper" type="Node3D" parent="."]
+
+[node name="Rumpf" type="MeshInstance3D" parent="Koerper"]
+position = Vector3(0, 0.6, 0)
+mesh = SubResource("rumpf")
+
+[node name="Kopf" type="MeshInstance3D" parent="Koerper"]
+position = Vector3(0, 1.28, 0)
+mesh = SubResource("kopf")
+
+[node name="Muetze" type="MeshInstance3D" parent="Koerper"]
+position = Vector3(0, 1.5, 0.03)
+rotation = Vector3(0.25, 0, 0)
+mesh = SubResource("muetze")
+
+[node name="Feder" type="MeshInstance3D" parent="Koerper/Muetze"]
+position = Vector3(0.1, 0.05, 0.05)
+rotation = Vector3(0, 0, -0.5)
+mesh = SubResource("feder")
+
+[node name="Koecher" type="MeshInstance3D" parent="Koerper"]
+position = Vector3(0.08, 0.85, 0.26)
+rotation = Vector3(-0.35, 0, 0.3)
+mesh = SubResource("koecher")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+target_desired_distance = 0.4
+path_height_offset = 0.5
+radius = 0.5
