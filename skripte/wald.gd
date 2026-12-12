@@ -33,13 +33,24 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.has("--probe"):
 		add_child(preload("res://skripte/probe.gd").new())
+	elif args.has("--probe-kapitel1"):
+		_starte_kapitel1()
+		add_child(preload("res://skripte/probe_kapitel1.gd").new())
 	elif not _hat_figur_vorgabe(args):
 		var auswahl := preload("res://skripte/auswahl.gd").new()
 		auswahl.name = "Auswahl"
 		auswahl.richte_ein(self, _figur, _kamera)
+		auswahl.gewaehlt.connect(func(_wer: StringName) -> void: _starte_kapitel1())
 		add_child(auswahl)
 		if args.has("--probe-start"):
 			add_child(preload("res://skripte/probe_start.gd").new())
+
+
+func _starte_kapitel1() -> void:
+	var kapitel := preload("res://skripte/kapitel1.gd").new()
+	kapitel.name = "Kapitel1"
+	kapitel.richte_ein(self, _figur)
+	add_child(kapitel)
 
 
 ## Wer mit --figur=… startet, will direkt spielen (zum Ausprobieren).
@@ -69,12 +80,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _tippe(bildpunkt: Vector2, mit_marke: bool) -> void:
 	var von := _kamera.project_ray_origin(bildpunkt)
 	var nach := von + _kamera.project_ray_normal(bildpunkt) * 200.0
-	var anfrage := PhysicsRayQueryParameters3D.create(von, nach, 1)
+	var anfrage := PhysicsRayQueryParameters3D.create(von, nach, 1 | 4)
 	var treffer := get_world_3d().direct_space_state.intersect_ray(anfrage)
 	if treffer.is_empty():
 		return
+	if treffer.collider is Ziel:
+		if mit_marke and not treffer.collider.ist_getroffen:
+			_figur.ziele_auf(treffer.collider)
+		return
 	var ort: Vector3 = treffer.position
-	_figur.laufe_zu(ort)
+	_figur.laufe_zu_boden(ort)
 	if mit_marke:
 		_zeige_marke(ort)
 

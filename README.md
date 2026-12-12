@@ -14,8 +14,10 @@ Zu Beginn wählen die Kinder auf einem Startbildschirm im Wald Robin oder
 Marian (antippen, dann „Los geht's!“). Danach: ein verschneiter Wald mit Platzhalter-Bäumen und Robin oder
 Marian, die dorthin laufen, wo man klickt oder tippt (und sich den Weg um die Bäume selbst suchen),
 Schneefall und eine Kamera, die von selbst folgt. Beide stehen, gehen und
-joggen mit echten Bewegungen. Little John, Much, Bruder Tuck, der
-Weihnachtsmann und der Drache Funke stehen auf der Lichtung und schauen sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
+joggen mit echten Bewegungen. Dann beginnt Kapitel 1: drei Zielscheiben und drei Äpfel treffen (Robin
+mit Pfeil und Bogen, Marian mit Schneebällen), danach kommt der
+Weihnachtsmann und erzählt vom Diebstahl. Little John, Much und Bruder Tuck
+stehen auf der Lichtung und schauen sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
 Pfeiltasten oder ein Gamepad.
 
 ## Werkzeuge
@@ -73,6 +75,7 @@ godot --path . -e                 # Editor öffnen
 godot --path .                    # Spiel starten
 godot --path . -- --probe         # Selbsttest, Fotos in bau/probe/
 godot --path . -- --probe-start   # Selbsttest des Startbildschirms
+godot --path . -- --probe-kapitel1 [--figur=marian]  # spielt Kapitel 1 selbst durch
 godot --path . -- --figur=marian  # ohne Startbildschirm, mit Marian (jede Figur geht)
 
 godot --headless --path . --export-debug "macOS" "bau/macos/Schnee über Sherwood.app"
@@ -91,7 +94,8 @@ die Fotos unter `user://probe/`.
 - `figuren/` – Figuren (`.glb`), Bewegungen, Knochen-Zuordnungen
 - `werkzeuge/` – Blender-Skripte für die Figuren, Import-Einrichtung
 - `vorlagen/` – Figurenblätter als Vorlage (von Godot nicht importiert)
-- `docs/` – Konzept, Entscheidungen, Prompts, Quellen
+- `docs/` – Konzept, Entscheidungen, Prompts, Quellen, Sprechtexte
+- `stimmen/` – gefilterte Sprachaufnahmen (`<kennung>.ogg`, siehe docs/sprechtexte.md)
 - `bau/` – gebaute Fassungen und Probefotos (nicht im Repo)
 
 ## Lizenz

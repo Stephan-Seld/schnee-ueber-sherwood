@@ -13,6 +13,7 @@ extends StaticBody3D
 @onready var _bewegung: AnimationPlayer = $Bewegung
 
 var _spielfigur: Node3D
+var _geht := false
 
 
 func _ready() -> void:
@@ -23,8 +24,21 @@ func _ready() -> void:
 	_spielfigur = get_tree().get_first_node_in_group(&"spielfigur")
 
 
+## Geht in `dauer` Sekunden zum Ort und bleibt dort stehen.
+func gehe_zu(ort: Vector3, dauer: float) -> void:
+	_geht = true
+	var zu := ort - global_position
+	_koerper.rotation.y = atan2(-zu.x, -zu.z) - rotation.y
+	_bewegung.play(Figuren.bewegung(_bewegung, &"gehen"), 0.2)
+	var tw := create_tween()
+	tw.tween_property(self, "global_position", ort, dauer)
+	await tw.finished
+	_bewegung.play(Figuren.bewegung(_bewegung, &"stehen"), 0.3)
+	_geht = false
+
+
 func _process(delta: float) -> void:
-	if _spielfigur == null:
+	if _spielfigur == null or _geht:
 		return
 	var zu := _spielfigur.global_position - global_position
 	zu.y = 0.0

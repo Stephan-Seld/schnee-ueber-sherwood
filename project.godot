@@ -47,6 +47,7 @@ rechts={
 
 3d_physics/layer_1="Welt"
 3d_physics/layer_2="Figuren"
+3d_physics/layer_3="Ziele"
 
 [rendering]
 
