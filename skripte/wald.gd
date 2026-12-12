@@ -68,10 +68,38 @@ func _ready() -> void:
 
 
 func _starte_kapitel(n: int) -> void:
+	_tageszeit(n)
 	var kapitel: Node = load("res://skripte/kapitel%d.gd" % n).new()
 	kapitel.name = "Kapitel"
 	kapitel.richte_ein(self, _figur)
 	add_child(kapitel)
+
+
+## Licht wie auf den Bilderbuch-Seiten: Kapitel 1 goldener Morgen,
+## Kapitel 2 klarer Vormittag, Kapitel 3 später Nachmittag. Kapitel 4 macht
+## seine Nacht selbst; ohne Kapitel bleibt das Licht aus der Szene.
+func _tageszeit(kapitel: int) -> void:
+	var sonne: DirectionalLight3D = $Sonne
+	var umgebung: WorldEnvironment = $Umgebung
+	match kapitel:
+		1:
+			sonne.rotation.x = -0.42
+			sonne.light_color = Color(1.0, 0.86, 0.7)
+			sonne.light_energy = 1.45
+		2:
+			sonne.rotation.x = -0.58
+			sonne.light_color = Color(0.96, 0.96, 1.0)
+			sonne.light_energy = 1.35
+		3:
+			var env: Environment = umgebung.environment.duplicate(true)  # die Szene selbst bleibt unverändert
+			umgebung.environment = env
+			var himmel := env.sky.sky_material as ProceduralSkyMaterial
+			himmel.sky_horizon_color = Color(0.92, 0.78, 0.66)
+			himmel.ground_horizon_color = Color(0.86, 0.76, 0.68)
+			env.fog_light_color = Color(0.9, 0.78, 0.68)
+			sonne.rotation.x = -0.4
+			sonne.light_color = Color(1.0, 0.72, 0.48)
+			sonne.light_energy = 1.4
 
 
 ## --probe-kapitelN startet den Selbsttest für Kapitel N (sonst 0).
@@ -229,7 +257,7 @@ func _stamm(ort: Vector3, groesse: float) -> StaticBody3D:
 	koerper.position = ort
 	var form := CollisionShape3D.new()
 	var zylinder := CylinderShape3D.new()
-	zylinder.radius = 0.55 * groesse
+	zylinder.radius = 0.7 * groesse
 	zylinder.height = 3.0
 	form.shape = zylinder
 	form.position.y = 1.5

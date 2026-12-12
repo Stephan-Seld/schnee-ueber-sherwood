@@ -64,7 +64,7 @@ func _ablauf() -> void:
 	await _blase.sage("k1_05", "Little John", "Schaut mal, wer da kommt!")
 	var weihnachtsmann := _begleiter("Weihnachtsmann")
 	weihnachtsmann.visible = true
-	await weihnachtsmann.gehe_zu(WEIHNACHTSMANN_ZIEL, 4.5)
+	await weihnachtsmann.gehe_weg(WEIHNACHTSMANN_ZIEL, 1.8)
 	await _blase.sage("k1_06", "Weihnachtsmann", "Ho, ho … oh je. Hallo, ihr Lieben.")
 	await _blase.sage("k1_07", "Weihnachtsmann", "Der Sheriff hat mir alle Geschenke gestohlen!")
 	await _blase.sage("k1_08", "Weihnachtsmann", "Und meine Rentiere sind erkältet. Mein Schlitten steht still.")
