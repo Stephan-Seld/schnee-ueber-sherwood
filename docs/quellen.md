@@ -19,4 +19,10 @@ Bewegungen aus `werkzeuge/funke.py`), ebenso das Zubehör aller Figuren.
 
 Werkzeuge (nicht im Spiel enthalten): Blender, MPFB (GPL), Godot (MIT).
 Figurenblätter: erzeugt in der Gemini-App, Prompts in
-[prompts-figurenblaetter.md](prompts-figurenblaetter.md).
+[prompts-figurenblaetter.md](prompts-figurenblaetter.md). Die Gesichter
+in der Sprechblase (`bilder/gesichter/`) sind aus den Ausdrucksblättern
+ausgeschnitten (`werkzeuge/gesichter.gd`).
+
+Bogenschießen und Werfen sind im Projekt entstanden: Die Arme führt
+`skripte/haende.gd` über Godots Arm-IK, Bogen, Pfeil und Schneeball
+baut das Skript selbst.

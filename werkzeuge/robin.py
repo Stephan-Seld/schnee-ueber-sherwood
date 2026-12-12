@@ -210,8 +210,10 @@ def zubehoer(rig, teile):
     for form in (stab, sehne):
         figur.verforme(form, lambda v: Vector((-v.y, v.x, v.z)))
     bogen_mitte = Vector((brust.x, ruecken + 0.035, hu - 0.3))
-    starre.append(figur.setze(stab, stoff("Holz", HOLZ, 0.6), bogen_mitte, (0, 30, 0)))
-    starre.append(figur.setze(sehne, stoff("Weiß", WEISS), bogen_mitte, (0, 30, 0)))
+    # Der Bogen ist ein eigenes Teil: Beim Schießen blendet das Spiel ihn
+    # auf dem Rücken aus und zeigt einen in der Hand.
+    bogen = [figur.setze(stab, stoff("Holz", HOLZ, 0.6), bogen_mitte, (0, 30, 0)),
+             figur.setze(sehne, stoff("Weiß", WEISS), bogen_mitte, (0, 30, 0))]
 
     for obj in weiche:
         figur.weich(obj, rig, koerper)
@@ -222,6 +224,9 @@ def zubehoer(rig, teile):
     for obj in starre[3:]:
         figur.starr(obj, rig, "spine_03")
     figur.vereine(starre, "Robin.zubehoer_starr")
+    for obj in bogen:
+        figur.starr(obj, rig, "spine_03")
+    figur.vereine(bogen, "Robin.bogen")
 
 
 def main():

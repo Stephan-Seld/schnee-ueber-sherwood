@@ -11,6 +11,11 @@ kommen nur die gefilterten Aufnahmen.
 Sätze mit Namen gibt es zweimal (…_robin, …_marian); gespielt wird die
 zur gewählten Figur passende.
 
+Links in der Sprechblase erscheint das Gesicht der sprechenden Figur.
+Welche Miene sie zu einem Satz macht (froh, staunend, entschlossen,
+traurig, bang, müde), steht in `skripte/mienen.gd`; ohne Eintrag schaut
+sie froh.
+
 ## Kapitel 1 „Sherwood im Schnee“
 
 | Kennung | Wer | Satz |

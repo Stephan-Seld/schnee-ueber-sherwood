@@ -49,6 +49,8 @@ func _ready() -> void:
 		Engine.remove_meta(&"weiter")
 	if args.has("--probe"):
 		add_child(preload("res://skripte/probe.gd").new())
+	elif args.has("--probe-wurf"):
+		add_child(load("res://skripte/probe_wurf.gd").new())
 	elif _probe_kapitel(args) > 0:
 		_starte_kapitel(_probe_kapitel(args))
 		add_child(load("res://skripte/probe_kapitel.gd").new())

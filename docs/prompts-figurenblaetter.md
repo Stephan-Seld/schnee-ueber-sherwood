@@ -198,11 +198,13 @@ Speichern als `vorlagen/figurenblaetter/groessenvergleich.jpeg`.
 Use the attached character sheets. Create a height lineup of these characters standing side by side in front view, full body, on one shared baseline, at correct relative heights: Much 1.28 m, Marian 1.46 m, Robin 1.52 m, Little John 1.78 m, Friar Tuck 1.68 m, the Sheriff 1.76 m, the guard 1.80 m, Father Christmas 1.82 m. Funke the dragon stands at the end in side view, shoulder height 1.2 m. Same painting style as the sheets, plain pure white background, no text, no labels.
 ```
 
-## Danach: Gesichtsausdrücke (für Bilderbuch-Seiten)
+## Danach: Gesichtsausdrücke (Sprechblase und Bilderbuch)
 
 Pro Figur ein eigener Chat, das fertige Blatt anhängen, `<Name>` ersetzen.
 Speichern als `vorlagen/figurenblaetter/<name>-ausdruecke.jpeg`
-(z. B. `robin-ausdruecke.jpeg`).
+(z. B. `robin-ausdruecke.jpeg`). `werkzeuge/gesichter.gd` schneidet die
+sechs Gesichter für die Sprechblase aus; dafür muss die Reihenfolge im
+Raster stimmen.
 
 ```text
 Use the attached character sheet of <Name>. Draw the same character as an expression sheet: head and shoulders in three-quarter view, six times in a 3×2 grid – laughing, surprised, determined, sad, scared but brave, sleepy. Same face, hair, clothing and painting style as in the attached image. Plain pure white background, no text, no labels.
