@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## Die Spielfigur. Sie läuft zum angetippten Ort und sucht sich dabei
 ## selbst den Weg um Bäume herum. Tasten oder Gamepad steuern sie direkt.
 
-@export var tempo := 3.2
+@export var tempo := 2.6
 @export var drehtempo := 10.0
 
 ## Die Kamera schaut immer aus derselben Richtung. Tastenrichtungen
@@ -10,9 +10,14 @@ extends CharacterBody3D
 
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _koerper: Node3D = $Koerper
+@onready var _bewegung: AnimationPlayer = $Bewegung
+
+## So schnell läuft die Figur, wenn die Joggen-Animation in normaler
+## Geschwindigkeit spielt; darüber und darunter wird sie schneller oder
+## langsamer abgespielt, damit die Füße nicht rutschen.
+const JOGGEN_TEMPO := 2.4
 
 var _ziel_aktiv := false
-var _schrittzeit := 0.0
 
 
 func laufe_zu(ziel: Vector3) -> void:
@@ -41,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	if laeuft:
 		var blick := atan2(-richtung.x, -richtung.z)
 		_koerper.rotation.y = lerp_angle(_koerper.rotation.y, blick, drehtempo * delta)
-	_wippen(delta, laeuft)
+	_bewege_glieder()
 
 
 func _tastenrichtung() -> Vector3:
@@ -60,11 +65,12 @@ func _richtung_zum_ziel() -> Vector3:
 	return richtung.normalized()
 
 
-## Platzhalter für eine echte Laufanimation: die Figur wippt bei jedem Schritt.
-func _wippen(delta: float, laeuft: bool) -> void:
-	if laeuft:
-		_schrittzeit += delta * tempo * 2.6
-		_koerper.position.y = absf(sin(_schrittzeit)) * 0.06
+
+func _bewege_glieder() -> void:
+	var schnell := Vector2(velocity.x, velocity.z).length()
+	if schnell > 0.2:
+		_bewegung.play(&"Jog_Fwd", 0.2)
+		_bewegung.speed_scale = clampf(schnell / JOGGEN_TEMPO, 0.6, 1.6)
 	else:
-		_schrittzeit = 0.0
-		_koerper.position.y = move_toward(_koerper.position.y, 0.0, delta)
+		_bewegung.play(&"Idle", 0.3)
+		_bewegung.speed_scale = 1.0

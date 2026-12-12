@@ -10,10 +10,11 @@ Konto, ohne Werbung, ohne Datensammlung. Das Konzept steht in
 
 ## Stand
 
-Grundgerüst: ein verschneiter Wald mit Platzhalter-Bäumen, eine
-Platzhalter-Figur, die dorthin läuft, wo man tippt (und sich den Weg um die
-Bäume selbst sucht), Schneefall und eine Kamera, die von selbst folgt.
-Auf dem Laptop geht auch WASD, die Pfeiltasten oder ein Gamepad.
+Grundgerüst: ein verschneiter Wald mit Platzhalter-Bäumen und Robin, der
+dorthin läuft, wo man tippt (und sich den Weg um die Bäume selbst sucht),
+Schneefall und eine Kamera, die von selbst folgt. Robin steht, geht und
+joggt mit echten Bewegungen. Auf dem Laptop geht auch WASD, die
+Pfeiltasten oder ein Gamepad.
 
 ## Werkzeuge
 
@@ -23,6 +24,38 @@ Auf dem Laptop geht auch WASD, die Pfeiltasten oder ein Gamepad.
   `~/Library/Application Support/Godot/export_templates/4.8.stable/`
 - Android: SDK mit `build-tools;36.1.0`, Java 21; Godot findet beides selbst
   und legt den Test-Signaturschlüssel selbst an
+
+## Figuren
+
+Jede Figur entsteht per Skript in Blender aus MakeHuman-Bausteinen (MPFB)
+und wird als `.glb` nach `figuren/<name>/` exportiert. Vorlage ist das
+Figurenblatt in `vorlagen/figurenblaetter/`. Die Bewegungen stammen aus der
+Universal Animation Library von Quaternius; Godot überträgt sie beim Import
+auf jede Figur (Retargeting auf das Standard-Menschenskelett).
+
+Einmalig einrichten:
+
+1. `brew install --cask blender`
+2. MPFB von extensions.blender.org installieren:
+   `Blender --background --command extension install-file -r user_default -e mpfb.zip`
+3. Die CC0-Pakete `makehuman_system_assets`, `hair01`, `shirts01`, `pants01`,
+   `shoes01`, `gloves01` von static.makehumancommunity.org/assets/assetpacks.html
+   nach `~/Library/Application Support/Blender/<Version>/extensions/.user/user_default/mpfb/data/`
+   entpacken.
+
+Figur neu bauen und ansehen:
+
+```sh
+B=/Applications/Blender.app/Contents/MacOS/Blender
+$B --background --factory-startup --python werkzeuge/robin.py
+$B --background --factory-startup --python werkzeuge/vorschau.py -- figuren/robin/robin.glb bau/vorschau/robin
+godot --headless --path . --import
+```
+
+Bei einer neuen Figur: Eintrag in `werkzeuge/import_einrichten.gd`
+ergänzen und das Skript einmal laufen lassen
+(`godot --headless --path . --script werkzeuge/import_einrichten.gd`).
+Es trägt die Knochen-Zuordnung in die Import-Einstellungen ein.
 
 ## Starten und bauen
 
@@ -36,7 +69,8 @@ godot --headless --path . --export-debug "Android" bau/android/schnee-ueber-sher
 adb install -r bau/android/schnee-ueber-sherwood.apk
 ```
 
-Der Selbsttest schickt die Figur quer durch den Wald, macht drei Fotos und
+Der Selbsttest schickt die Figur quer durch den Wald, macht Fotos (auch
+Nahaufnahmen der Figur) und
 endet mit Exit-Code 0, wenn sie angekommen ist. In gebauten Fassungen landen
 die Fotos unter `user://probe/`.
 
@@ -44,5 +78,8 @@ die Fotos unter `user://probe/`.
 
 - `szenen/` – Godot-Szenen (`wald.tscn` ist der Start)
 - `skripte/` – GDScript
-- `docs/` – Konzept und Entscheidungen
+- `figuren/` – Figuren (`.glb`), Bewegungen, Knochen-Zuordnungen
+- `werkzeuge/` – Blender-Skripte für die Figuren, Import-Einrichtung
+- `vorlagen/` – Figurenblätter als Vorlage (von Godot nicht importiert)
+- `docs/` – Konzept, Entscheidungen, Prompts, Quellen
 - `bau/` – gebaute Fassungen und Probefotos (nicht im Repo)

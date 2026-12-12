@@ -69,10 +69,13 @@ Zu Beginn wählen die Kinder, ob sie Robin oder Marian spielen.
 - **Keine Fotos der Kinder.** Die Idee, dass Kinder Fotos aus der
   Nachbarschaft einbringen, ist verworfen: Kaum ein Kind geht dafür raus.
 
-## Grafik-Werkzeuge (geplant)
+## Grafik-Werkzeuge
 
 - Menschen: MakeHuman bzw. MPFB in Blender (CC0, Altersregler für Kinder),
-  Kleidung in Blender, Bewegungen aus Mixamo.
+  per Skript gebaut (`werkzeuge/`); Kleidung aus CC0-Paketen, nach dem
+  Figurenblatt umgefärbt, Zubehör (Hut, Köcher, Umhang …) selbst geformt.
+- Bewegungen: Universal Animation Library von Quaternius (CC0), von Godot
+  auf alle Figuren übertragen. Kein Mixamo (bräuchte ein Adobe-Konto).
 - Landschaft: freie Pakete (Kenney, Quaternius, KayKit; CC0).
 - Bilder (Figurenblätter als Vorlage, Bilderbuch-Seiten zwischen den
   Kapiteln, Texturen, Symbole): von Hand in der Gemini-App erzeugt. Zu jedem
