@@ -47,7 +47,7 @@ Zu Beginn wählen die Kinder, ob sie Robin oder Marian spielen.
 4. **Heiligabend-Flug** – mit Funke und dem Schlitten übers Dorf fliegen und
    Geschenke in Schornsteine werfen.
 
-## Für die 2. Klasse
+## Für die Grundschule
 
 - Alles wird vorgelesen; Text nur als Ergänzung.
 - Die Kamera führt sich selbst und dreht sich nie.

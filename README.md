@@ -1,6 +1,6 @@
 # Schnee über Sherwood
 
-Ein kleines 3D-Abenteuer für Kinder der 2. Klasse: Robin Hoods Bande und
+Ein kleines 3D-Abenteuer für Grundschulkinder: Robin Hoods Bande und
 der junge Drache Funke holen dem Weihnachtsmann die Geschenke zurück, die
 der Sheriff von Nottingham gestohlen hat.
 
