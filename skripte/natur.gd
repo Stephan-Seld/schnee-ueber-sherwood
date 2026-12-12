@@ -101,21 +101,66 @@ static func busch(materialien: Array) -> ArrayMesh:
 	return mesh
 
 
-## Stein mit Schneekappe.
+## Kleiner Stein mit Schnee obenauf.
 static func stein(materialien: Array) -> ArrayMesh:
-	var k := SphereMesh.new()
-	k.radius = 0.5
-	k.height = 0.7
-	k.radial_segments = 9
-	k.rings = 5
-	var h := SphereMesh.new()
-	h.radius = 0.42
-	h.height = 0.3
-	h.radial_segments = 9
-	h.rings = 4
+	return fels(materialien, Vector3(1.1, 0.7, 0.9), 31)
+
+
+## Kantiger Fels: eine verbeulte Kugel mit flachen Facetten. Wo die
+## Oberfläche nach oben zeigt, liegt eine Schicht Schnee darauf.
+## Mit `boden` wird die Unterseite flach, damit er auf dem Boden steht;
+## die Mitte der Grundfläche liegt dann bei y = 0.
+static func fels(materialien: Array, groesse: Vector3, keim: int, boden := true) -> ArrayMesh:
+	var rauschen := FastNoiseLite.new()
+	rauschen.seed = keim
+	rauschen.frequency = 1.3
+	rauschen.fractal_octaves = 3
+	var kugel := SphereMesh.new()
+	kugel.radius = 0.5
+	kugel.height = 1.0
+	kugel.radial_segments = 14
+	kugel.rings = 9
+	var flaechen := kugel.get_mesh_arrays()
+	var punkte: PackedVector3Array = flaechen[Mesh.ARRAY_VERTEX]
+	var indizes: PackedInt32Array = flaechen[Mesh.ARRAY_INDEX]
+	var versatz := Vector3(keim * 0.37, keim * 0.11, keim * 0.53)
+	for i in punkte.size():
+		var p := punkte[i]
+		var r := 1.0 + 0.32 * rauschen.get_noise_3dv(p * 2.0 + versatz)
+		p = p * r * groesse
+		if boden:
+			p.y = maxf(p.y + groesse.y * 0.32, 0.0)
+		punkte[i] = p
+	var stein := SurfaceTool.new()
+	stein.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var schnee := SurfaceTool.new()
+	schnee.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hat_schnee := false
+	for k in range(0, indizes.size(), 3):
+		var a := punkte[indizes[k]]
+		var b := punkte[indizes[k + 1]]
+		var c := punkte[indizes[k + 2]]
+		if a.y <= 0.0 and b.y <= 0.0 and c.y <= 0.0:
+			continue
+		# Die Kugel von Godot liefert ihre Dreiecke schon in Zeichenreihenfolge.
+		stein.add_vertex(a)
+		stein.add_vertex(b)
+		stein.add_vertex(c)
+		var n := (c - a).cross(b - a).normalized()
+		if n.y > 0.55:
+			var heben := Vector3(0, 0.035, 0) + n * 0.015
+			schnee.add_vertex(a + heben)
+			schnee.add_vertex(b + heben)
+			schnee.add_vertex(c + heben)
+			hat_schnee = true
 	var mesh := ArrayMesh.new()
-	_haenge_an(mesh, [[k, Transform3D(Basis().scaled(Vector3(1.2, 1, 0.9)), Vector3(0, 0.2, 0))]], materialien[0])
-	_haenge_an(mesh, [[h, Transform3D(Basis().scaled(Vector3(1.15, 1, 0.85)), Vector3(0, 0.48, 0))]], materialien[1])
+	stein.generate_normals()
+	stein.commit(mesh)
+	mesh.surface_set_material(0, materialien[0])
+	if hat_schnee:
+		schnee.generate_normals()
+		schnee.commit(mesh)
+		mesh.surface_set_material(1, materialien[1])
 	return mesh
 
 
