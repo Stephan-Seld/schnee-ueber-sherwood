@@ -81,3 +81,26 @@ zur gewählten Figur passende.
 | k3_12 | Sheriff | Pah! Ich habe nie ein Geschenk bekommen … |
 | k3_13 | Funke | Schnell, wir bringen sie in Sicherheit! |
 | k3_14 | Little John | Heute Nacht ist Heiligabend. Dann fliegen wir! |
+
+## Kapitel 4 „Heiligabend-Flug“
+
+| Kennung | Wer | Satz |
+|---|---|---|
+| k4_01 | Weihnachtsmann | Es ist Heiligabend! Habt ihr die Geschenke? |
+| k4_02_robin | Robin | Ja! Alle drei Säcke! |
+| k4_02_marian | Marian | Ja! Alle drei Säcke! |
+| k4_03 | Weihnachtsmann | Aber meine Rentiere sind noch erkältet … |
+| k4_04 | Funke | Ich ziehe den Schlitten! Steigt ein! |
+| k4_05 | Much | Gute Reise! Wir passen auf den Wald auf. |
+| k4_06 | Weihnachtsmann | Da unten ist das Dorf. Tippe auf einen Schornstein, dann fliegt ein Geschenk hinein! |
+| k4_ruf1 | Weihnachtsmann | Ho, ho, ho! |
+| k4_ruf2 | Funke | Treffer! |
+| k4_ruf3 | Weihnachtsmann | Wunderbar! |
+| k4_07 | Weihnachtsmann | Alle Kinder im Dorf haben ein Geschenk. |
+| k4_08_robin | Robin | Einer fehlt noch … der Sheriff! |
+| k4_08_marian | Marian | Einer fehlt noch … der Sheriff! |
+| k4_09 | Weihnachtsmann | Du hast recht. Ein Geschenk für den Sheriff! |
+| k4_10 | Sheriff | Für mich? Ein Geschenk? Für mich ganz allein? |
+| k4_11 | Sheriff | Danke! Es tut mir leid, dass ich alles gestohlen habe. |
+| k4_12 | Weihnachtsmann | Teilen ist schöner als stehlen. |
+| k4_13 | Alle | Frohe Weihnachten! |

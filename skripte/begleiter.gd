@@ -85,6 +85,31 @@ func puste_auf(ort: Vector3) -> void:
 	_pustet = false
 
 
+## Sitzt (im Schlitten); `hoehe` hebt oder senkt den Körper zum Sitz.
+func setze_dich(hoehe := 0.0) -> void:
+	_folgt = null
+	_geht = false
+	_pfad = PackedVector3Array()
+	aufmerksam_ab = 0.0
+	_koerper.position.y = hoehe
+	_koerper.rotation.y = 0.0
+	if _bewegung.has_animation(&"Sitting_Idle"):
+		_bewegung.play(&"Sitting_Idle", 0.2)
+
+
+## Steht wieder normal (nach dem Sitzen oder Plumpsen).
+func stehe_auf() -> void:
+	_koerper.position.y = 0.0
+	_koerper.rotation.x = 0.0
+	spiele(&"stehen", 0.2)
+
+
+## Schaut in Weltrichtung `gier` (Bogenmaß, wie rotation.y).
+func richte_aus(gier: float) -> void:
+	rotation.y = gier
+	_koerper.rotation.y = 0.0
+
+
 ## Rutscht aus und plumpst in den Schnee; bleibt verdutzt sitzen.
 func plumpse() -> void:
 	_folgt = null

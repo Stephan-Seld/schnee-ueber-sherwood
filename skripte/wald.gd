@@ -37,6 +37,10 @@ func _ready() -> void:
 	burg.name = "Burg"
 	add_child(burg)
 	burg.baue(_gelaende)
+	var dorf := Dorf.new()
+	dorf.name = "Dorf"
+	add_child(dorf)
+	dorf.baue(_gelaende)
 	_gelaende.bake_navigation_mesh(false)
 	var args := OS.get_cmdline_user_args()
 	var weiter: Dictionary = Engine.get_meta(&"weiter", {})
@@ -146,7 +150,7 @@ func _pflanze_baeume() -> void:
 			var drinnen := absf(ort.x) < grenze and absf(ort.z) < grenze
 			if wurf > (DICHTE_INNEN if drinnen else DICHTE_AUSSEN):
 				continue
-			if Vector2(ort.x, ort.z).length() < LICHTUNG or Hoehle.ist_frei(ort) or Burg.ist_frei(ort):
+			if Vector2(ort.x, ort.z).length() < LICHTUNG or Hoehle.ist_frei(ort) or Burg.ist_frei(ort) or Dorf.ist_frei(ort):
 				continue
 			var lage := Transform3D(Basis(Vector3.UP, drehung).scaled(Vector3.ONE * groesse), ort)
 			if drinnen:

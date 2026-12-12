@@ -9,7 +9,7 @@ extends StaticBody3D
 
 signal getroffen(ziel: Ziel)
 
-enum Art { SCHEIBE, APFEL, SACK, WACHE }
+enum Art { SCHEIBE, APFEL, SACK, WACHE, SCHORNSTEIN }
 
 @export var art := Art.SCHEIBE
 ## "auto": Robin schießt Pfeile, Marian wirft Schneebälle;
@@ -21,6 +21,9 @@ var ist_getroffen := false:
 		ist_getroffen = wert
 		erledigt = wert
 var erledigt := false
+## Wird statt des Zielens der Spielfigur gerufen, wenn gesetzt (Kapitel 4:
+## das Geschenk fliegt vom Schlitten aus).
+var antippen_ersatz := Callable()
 var _sack: Node3D
 var _seil_unten: MeshInstance3D
 var _mitte: Node3D  # dort landet das Geschoss
@@ -44,10 +47,16 @@ func _ready() -> void:
 		Art.WACHE:
 			geschoss = "schneeball"
 			_baue_wache()
+		Art.SCHORNSTEIN:
+			_baue_schornstein()
 
 
 func angetippt(figur: Node3D) -> void:
-	if not ist_getroffen:
+	if ist_getroffen:
+		return
+	if antippen_ersatz.is_valid():
+		antippen_ersatz.call(self)
+	else:
 		figur.call("ziele_auf", self)
 
 
@@ -78,6 +87,11 @@ func treffer(geschoss: Node3D) -> void:
 		tw.parallel().tween_property(_sack, "rotation:z", 0.35, 0.6)
 	elif art == Art.WACHE:
 		geschoss.queue_free()
+	elif art == Art.SCHORNSTEIN:
+		var tw := create_tween()
+		tw.tween_property(geschoss, "global_position", treffpunkt() - Vector3(0, 0.6, 0), 0.25)
+		tw.parallel().tween_property(geschoss, "scale", Vector3.ONE * 0.2, 0.25)
+		tw.tween_callback(geschoss.queue_free)
 	else:
 		geschoss.queue_free()
 		var start := _apfel.position
@@ -240,6 +254,16 @@ func _baue_sack() -> void:
 	kapsel.height = 2.4
 	form.shape = kapsel
 	form.position.y = 2.1
+	add_child(form)
+
+
+## Große unsichtbare Zielfläche um eine Schornsteinöffnung (leicht zu treffen).
+func _baue_schornstein() -> void:
+	_mitte.position = Vector3.ZERO
+	var form := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.8, 1.8, 1.8)
+	form.shape = box
 	add_child(form)
 
 

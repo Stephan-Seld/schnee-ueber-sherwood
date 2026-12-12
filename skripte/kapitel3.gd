@@ -144,6 +144,7 @@ func _ablauf() -> void:
 	# 6) Ende
 	Spielstand.speichere(3)
 	Abschluss.zeige(self, "Kapitel 3 geschafft!", [
+		["Weiter zu Kapitel 4", func() -> void: Spielstand.weiter(get_tree(), _wer, 4)],
 		["Nochmal spielen", func() -> void: Spielstand.weiter(get_tree(), _wer, 3)],
 	])
 	geschafft.emit()

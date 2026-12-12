@@ -19,6 +19,8 @@ const HAUSTUER := Vector3(32.2, 0, -18.0)
 const BALKEN_X := 29.0
 const SAECKE := [Vector3(29.0, 0, -19.6), Vector3(29.0, 0, -18.0), Vector3(29.0, 0, -16.4)]
 const BALKEN_HOEHE := 3.1
+## Öffnung des Schornsteins auf dem Haus des Sheriffs (Kapitel 4).
+const SCHORNSTEIN := Vector3(35.0, 5.1, -19.3)
 
 const STEIN := Color(0.62, 0.6, 0.57)
 const DACH := Color(0.22, 0.28, 0.45)
@@ -139,6 +141,9 @@ func _haus(gelaende: Node3D) -> void:
 		var fenster := _kasten(Vector3(0.1, 0.8, 0.8), Color(0.95, 0.78, 0.4))
 		fenster.position = Vector3(mitte.x - groesse.x / 2 - 0.04, 2.0, mitte.z + z)
 		add_child(fenster)
+	var kamin := _kasten(Vector3(0.6, 1.6, 0.6), Color(0.55, 0.35, 0.28))
+	kamin.position = SCHORNSTEIN - Vector3(0, 0.8, 0)
+	add_child(kamin)
 	_kollision(gelaende, mitte, groesse, 0.0)
 
 
