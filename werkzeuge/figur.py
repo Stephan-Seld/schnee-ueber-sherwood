@@ -624,6 +624,19 @@ def laterne(hoehe=0.2):
     return teile
 
 
+def gesicht(m):
+    """Nasenspitze, Mund und Kinn (ungefähr), aus dem Körper gemessen."""
+    kopf = m.vk[(m.vk[:, 2] > m.hu + 0.05) & (np.abs(m.vk[:, 0] - m.hals.x) < 0.02)]
+    nase = kopf[np.argmin(kopf[:, 1])]
+    def vorn_bei(z):
+        b = kopf[np.abs(kopf[:, 2] - z) < 0.006]
+        return b[:, 1].min() if len(b) else nase[1] + 0.02
+    mund_z = nase[2] - 0.035
+    kinn_z = nase[2] - 0.075
+    return (Vector(nase), Vector((nase[0], vorn_bei(mund_z), mund_z)),
+            Vector((nase[0], vorn_bei(kinn_z), kinn_z)))
+
+
 def zeige_entlang(richtung):
     """Drehmatrix, die +z auf `richtung` legt."""
     return Vector((0, 0, 1)).rotation_difference(richtung.normalized()).to_matrix()
@@ -654,8 +667,9 @@ def starr(obj, rig, knochenname):
     _an_skelett(obj, rig)
 
 
-def weich(obj, rig, koerper):
-    """Übernimmt die Knochengewichte vom nächstgelegenen Körperpunkt."""
+def weich(obj, rig, koerper, steif_ab=None):
+    """Übernimmt die Knochengewichte vom nächstgelegenen Körperpunkt.
+    Mit `steif_ab` (Höhe) hängt alles darunter steif an der Hüfte."""
     m = obj.modifiers.new("Gewichte", "DATA_TRANSFER")
     m.object = koerper
     m.use_vert_data = True
@@ -668,7 +682,27 @@ def weich(obj, rig, koerper):
     for g in list(obj.vertex_groups):
         if g.name not in knochennamen:
             obj.vertex_groups.remove(g)
+    if steif_ab is not None:
+        steif_unter(obj, steif_ab)
     _an_skelett(obj, rig)
+
+
+def steif_unter(obj, z, knochenname="pelvis", uebergang=0.12):
+    """Lässt den Teil unterhalb von `z` steif am Knochen hängen statt den
+    Beinen zu folgen (lange Umhänge). Darüber bleibt die Körperbewegung,
+    dazwischen wird weich überblendet. Nach `weich()` aufrufen."""
+    mw = obj.matrix_world
+    ziel = obj.vertex_groups.get(knochenname) or obj.vertex_groups.new(name=knochenname)
+    for v in obj.data.vertices:
+        hoehe = (mw @ v.co).z
+        anteil = min(max((z - hoehe) / uebergang, 0.0), 1.0)
+        if anteil <= 0.0:
+            continue
+        for g in v.groups:
+            if g.group != ziel.index:
+                obj.vertex_groups[g.group].add([v.index], g.weight * (1.0 - anteil), "REPLACE")
+        alt = next((g.weight for g in v.groups if g.group == ziel.index), 0.0)
+        ziel.add([v.index], alt * (1.0 - anteil) + anteil, "REPLACE")
 
 
 def _an_skelett(obj, rig):

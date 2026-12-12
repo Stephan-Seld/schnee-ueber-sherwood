@@ -49,7 +49,7 @@ Figur neu bauen und ansehen:
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-$B --background --factory-startup --python werkzeuge/robin.py    # marian.py, little_john.py, much.py
+$B --background --factory-startup --python werkzeuge/robin.py    # marian.py, little_john.py, much.py, sheriff.py
 $B --background --factory-startup --python werkzeuge/vorschau.py -- figuren/robin/robin.glb bau/vorschau/robin
 godot --headless --path . --import
 ```
@@ -65,7 +65,7 @@ Es trägt die Knochen-Zuordnung in die Import-Einstellungen ein.
 godot --path . -e                 # Editor öffnen
 godot --path .                    # Spiel starten
 godot --path . -- --probe         # Selbsttest, Fotos in bau/probe/
-godot --path . -- --figur=marian  # mit Marian statt Robin
+godot --path . -- --figur=marian  # mit Marian statt Robin (zum Ansehen geht jede Figur)
 
 godot --headless --path . --export-debug "macOS" "bau/macos/Schnee über Sherwood.app"
 godot --headless --path . --export-debug "Windows" "bau/windows/Schnee über Sherwood.exe"

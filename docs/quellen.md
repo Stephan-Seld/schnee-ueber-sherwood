@@ -10,7 +10,7 @@ die Quellen trotzdem.
 | Haare (Robin `cortu_short_messy_hair`, Marian `elvs_unkempt_french_braid`) | MakeHuman, Paket `hair01` | CC0 |
 | Pullover (als Kittel bzw. Kleidoberteil umgefärbt) | MakeHuman, Paket `shirts01` (`toigo_fisherman_sweater`) | CC0 |
 | Hose bzw. Strumpfhose | MakeHuman, Paket `pants01` (`toigo_wool_pants`) | CC0 |
-| Stiefel | MakeHuman, Paket `shoes01` (`culturalibre_male_boots`) | CC0 |
+| Stiefel und Schuhe | MakeHuman, Paket `shoes01` (`culturalibre_male_boots`, `toigo_ankle_boots_male`) | CC0 |
 | Handschuhe | MakeHuman, Paket `gloves01` (`toigo_gloves_short`) | CC0 |
 | Bewegungen | Quaternius, Universal Animation Library (Standard) | CC0 |
 
