@@ -10,10 +10,10 @@ Konto, ohne Werbung, ohne Datensammlung. Das Konzept steht in
 
 ## Stand
 
-Grundgerüst: ein verschneiter Wald mit Platzhalter-Bäumen und Robin, der
-dorthin läuft, wo man tippt (und sich den Weg um die Bäume selbst sucht),
-Schneefall und eine Kamera, die von selbst folgt. Robin steht, geht und
-joggt mit echten Bewegungen. Auf dem Laptop geht auch WASD, die
+Grundgerüst: ein verschneiter Wald mit Platzhalter-Bäumen und Robin oder
+Marian, die dorthin laufen, wo man tippt (und sich den Weg um die Bäume selbst suchen),
+Schneefall und eine Kamera, die von selbst folgt. Beide stehen, gehen und
+joggen mit echten Bewegungen. Auf dem Laptop geht auch WASD, die
 Pfeiltasten oder ein Gamepad.
 
 ## Werkzeuge
@@ -47,7 +47,7 @@ Figur neu bauen und ansehen:
 
 ```sh
 B=/Applications/Blender.app/Contents/MacOS/Blender
-$B --background --factory-startup --python werkzeuge/robin.py
+$B --background --factory-startup --python werkzeuge/robin.py    # oder marian.py
 $B --background --factory-startup --python werkzeuge/vorschau.py -- figuren/robin/robin.glb bau/vorschau/robin
 godot --headless --path . --import
 ```
@@ -63,6 +63,7 @@ Es trägt die Knochen-Zuordnung in die Import-Einstellungen ein.
 godot --path . -e                 # Editor öffnen
 godot --path .                    # Spiel starten
 godot --path . -- --probe         # Selbsttest, Fotos in bau/probe/
+godot --path . -- --figur=marian  # mit Marian statt Robin
 
 godot --headless --path . --export-debug "macOS" "bau/macos/Schnee über Sherwood.app"
 godot --headless --path . --export-debug "Android" bau/android/schnee-ueber-sherwood.apk

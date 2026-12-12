@@ -1,7 +1,16 @@
 extends CharacterBody3D
 ## Die Spielfigur. Sie läuft zum angetippten Ort und sucht sich dabei
 ## selbst den Weg um Bäume herum. Tasten oder Gamepad steuern sie direkt.
+## Gespielt wird Robin oder Marian; beide teilen dieselben Bewegungen.
 
+const AUSSEHEN := {
+	&"robin": preload("res://figuren/robin/robin.glb"),
+	&"marian": preload("res://figuren/marian/marian.glb"),
+}
+
+## Wer gespielt wird. Zum Ausprobieren auch per Startparameter:
+## godot --path . -- --figur=marian
+@export_enum("robin", "marian") var wer := "robin"
 @export var tempo := 2.6
 @export var drehtempo := 10.0
 
@@ -18,6 +27,25 @@ extends CharacterBody3D
 const JOGGEN_TEMPO := 2.4
 
 var _ziel_aktiv := false
+
+
+func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--figur="):
+			wer = arg.trim_prefix("--figur=")
+	zeige(wer)
+
+
+## Setzt das Aussehen der Figur (Robin oder Marian).
+func zeige(name: String) -> void:
+	for alt in _koerper.get_children():
+		alt.queue_free()
+	var figur: Node3D = AUSSEHEN[StringName(name)].instantiate()
+	# Die Figuren schauen nach +Z, die Spielfigur nach -Z.
+	figur.rotation.y = PI
+	_koerper.add_child(figur)
+	_bewegung.root_node = _bewegung.get_path_to(figur)
+	wer = name
 
 
 func laufe_zu(ziel: Vector3) -> void:
@@ -63,7 +91,6 @@ func _richtung_zum_ziel() -> Vector3:
 	if richtung.length_squared() < 0.0001:
 		return Vector3.ZERO
 	return richtung.normalized()
-
 
 
 func _bewege_glieder() -> void:

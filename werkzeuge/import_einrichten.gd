@@ -11,7 +11,10 @@
 extends SceneTree
 
 # Datei -> Pfad des Skeletts in der importierten Szene
-const FIGUREN := {"res://figuren/robin/robin.glb": "Robin/Skeleton3D"}
+const FIGUREN := {
+	"res://figuren/robin/robin.glb": "Robin/Skeleton3D",
+	"res://figuren/marian/marian.glb": "Marian/Skeleton3D",
+}
 const BEWEGUNGEN := "res://figuren/bewegungen/ual_standard.glb"
 const BEWEGUNGEN_SKELETT := "Rig/Skeleton3D"
 const NACHBEARBEITUNG := "res://skripte/figur_import.gd"

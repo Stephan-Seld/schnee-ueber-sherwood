@@ -21,7 +21,7 @@ from mathutils import Euler, Matrix, Vector
 
 MPFB = "bl_ext.user_default.mpfb"
 TEXTURGROESSE = 1024
-DURCHSICHTIG = ("hair", "eyebrow", "eyelash")
+DURCHSICHTIG = ("hair", "braid", "eyebrow", "eyelash")
 
 
 # --- Szene und Mensch -------------------------------------------------------
@@ -115,13 +115,16 @@ def _hoehe(koerper):
     return max(z) - min(z)
 
 
-def kuerze(obj, unter_z):
-    """Löscht alle Punkte unterhalb von `unter_z` (Welt), z. B. Hosenbeine,
-    die sonst durch die Stiefel stechen."""
+def kuerze(obj, unter_z=None, ueber_z=None):
+    """Löscht alle Punkte unterhalb von `unter_z` bzw. oberhalb von
+    `ueber_z` (Welt), z. B. Hosenbeine, die sonst durch Stiefel oder Rock
+    stechen."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     mw = obj.matrix_world
-    weg = [v for v in bm.verts if (mw @ v.co).z < unter_z]
+    weg = [v for v in bm.verts
+           if (unter_z is not None and (mw @ v.co).z < unter_z)
+           or (ueber_z is not None and (mw @ v.co).z > ueber_z)]
     bmesh.ops.delete(bm, geom=weg, context="VERTS")
     bm.to_mesh(obj.data)
     bm.free()
@@ -325,7 +328,46 @@ def bogen(laenge, tiefe, staerke):
     return stab, sehne
 
 
-def huelle(quellen, mitte, hoehen, abstand, segmente=32, band=0.012, max_radius=None):
+def _konvexe_radien(punkte2d, segmente):
+    """Abstand vom Ursprung zum konvexen Umriss der Punkte, je Winkel."""
+    p = sorted(map(tuple, np.round(punkte2d, 5)))
+    if len(p) < 3:
+        return None
+
+    def kreuz(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    unten, oben = [], []
+    for q in p:
+        while len(unten) >= 2 and kreuz(unten[-2], unten[-1], q) <= 0:
+            unten.pop()
+        unten.append(q)
+    for q in reversed(p):
+        while len(oben) >= 2 and kreuz(oben[-2], oben[-1], q) <= 0:
+            oben.pop()
+        oben.append(q)
+    rand = np.array(unten[:-1] + oben[:-1])
+    radien = np.zeros(segmente)
+    for k in range(segmente):
+        a = (k + 0.5) / segmente * 2 * math.pi - math.pi
+        d = np.array([math.cos(a), math.sin(a)])
+        beste = 0.0
+        for i in range(len(rand)):
+            p1, p2 = rand[i], rand[(i + 1) % len(rand)]
+            e = p2 - p1
+            nenner = d[0] * (-e[1]) - d[1] * (-e[0])
+            if abs(nenner) < 1e-12:
+                continue
+            t = (p1[0] * (-e[1]) - p1[1] * (-e[0])) / nenner
+            u = (d[0] * p1[1] - d[1] * p1[0]) / nenner
+            if t > 0 and -1e-9 <= u <= 1 + 1e-9:
+                beste = max(beste, t)
+        radien[k] = beste
+    return radien
+
+
+def huelle(quellen, mitte, hoehen, abstand, segmente=32, band=0.012, max_radius=None, glaettung=1,
+           konvex=True):
     """Röhre, die sich in den angegebenen Höhen um die Punkte `quellen`
     legt (plus `abstand`, Zahl oder Liste je Höhe). Für Gürtel, Schal,
     Umhang und Rocksaum."""
@@ -343,6 +385,17 @@ def huelle(quellen, mitte, hoehen, abstand, segmente=32, band=0.012, max_radius=
     ringe = []
     for z, extra in zip(hoehen, abstaende):
         imband = nah & (np.abs(quellen[:, 2] - z) < band)
+        if konvex:
+            radien = _konvexe_radien(rel[imband], segmente)
+            if radien is None:
+                raise ValueError(f"Keine Punkte in Höhe {z:.3f}")
+            ring = []
+            for k in range(segmente):
+                a = (k + 0.5) / segmente * 2 * math.pi - math.pi
+                rr = radien[k] + extra
+                ring.append(bm.verts.new((cx + rr * math.cos(a), cy + rr * math.sin(a), z)))
+            ringe.append(ring)
+            continue
         radien = np.full(segmente, np.nan)
         for k in range(segmente):
             sel = imband & (sektor == k)
@@ -353,7 +406,8 @@ def huelle(quellen, mitte, hoehen, abstand, segmente=32, band=0.012, max_radius=
         gueltig = ~np.isnan(radien)
         idx = np.arange(segmente)
         radien = np.interp(idx, idx[gueltig], radien[gueltig], period=segmente)
-        radien = (radien + np.roll(radien, 1) + np.roll(radien, -1)) / 3
+        for _ in range(glaettung):
+            radien = (radien + np.roll(radien, 1) + np.roll(radien, -1)) / 3
         ring = []
         for k in range(segmente):
             a = (k + 0.5) / segmente * 2 * math.pi - math.pi
@@ -389,12 +443,134 @@ def glatt(obj):
         p.use_smooth = True
 
 
+# --- Körper ausmessen -------------------------------------------------------
+
+class Mass:
+    """Maße eines fertigen Menschen, damit das Zubehör am Körper sitzt.
+
+    `kleider` sind Objekte, die über dem Körper liegen (Kittel, Hose); sie
+    zählen mit, wenn gemessen wird, wo vorn, hinten und außen ist."""
+
+    def __init__(self, rig, koerper, kleider=()):
+        self.rig = rig
+        self.vk = punkte(koerper)
+        self.vr = np.vstack([self.vk] + [punkte(k) for k in kleider])
+        self.hals = knochen(rig, "neck_01")[0]
+        self.brust = knochen(rig, "spine_03")[0]
+        self.taille = knochen(rig, "spine_01")[0]
+        self.huefte = knochen(rig, "pelvis")[0]
+        self.knie = knochen(rig, "calf_l")[0]
+        self.hu = self.hals.z
+        self.scheitel = self.vk[:, 2].max()
+        self._stoffe = {}
+
+    def band(self, v, z, d=0.012, r=None, mitte=None):
+        mitte = mitte or (self.huefte.x, self.huefte.y)
+        sel = np.abs(v[:, 2] - z) < d
+        if r is not None:
+            sel &= np.hypot(v[:, 0] - mitte[0], v[:, 1] - mitte[1]) < r
+        return v[sel]
+
+    def vorn(self, z, x=None):
+        b = self.band(self.vr, z, r=0.2)
+        if x is not None:
+            b = b[np.abs(b[:, 0] - x) < 0.03]
+        return b[:, 1].min()
+
+    def hinten(self, z):
+        return self.band(self.vr, z, r=0.2)[:, 1].max()
+
+    def aussen(self, z, seite=1):
+        """Äußerster Punkt des Rumpfs auf Höhe z; seite 1 = links (+x)."""
+        b = self.band(self.vr, z, r=0.2)[:, 0]
+        return b.max() if seite > 0 else b.min()
+
+    def schaedel(self):
+        """Mitte und Halbachsen des Kopfes knapp unter dem Scheitel."""
+        s = self.band(self.vk, self.scheitel - 0.07, 0.02)
+        return (Vector(((s[:, 0].min() + s[:, 0].max()) / 2, (s[:, 1].min() + s[:, 1].max()) / 2, 0)),
+                (s[:, 0].max() - s[:, 0].min()) / 2, (s[:, 1].max() - s[:, 1].min()) / 2)
+
+    def stoff(self, name, farbe, rau=0.9, leuchten=0.0):
+        if name not in self._stoffe:
+            mat = material(name, farbe, rau)
+            if leuchten:
+                bsdf = mat.node_tree.nodes["Principled BSDF"]
+                bsdf.inputs["Emission Color"].default_value = (*_srgb_zu_linear(farbe), 1.0)
+                bsdf.inputs["Emission Strength"].default_value = leuchten
+            self._stoffe[name] = mat
+        return self._stoffe[name]
+
+
+def tragegurt(m, von, nach, breite=0.035, abstand=0.012, schritte=12):
+    """Gurt schräg über Brust und Rücken, von der Schulter `von` (x, z) zur
+    Hüfte `nach` (x, z); liegt vorn und hinten auf dem Körper auf."""
+    bm = bmesh.new()
+    seiten = []
+    for vorne in (True, False):
+        reihe = []
+        for i in range(schritte + 1):
+            t = i / schritte
+            x = von[0] + (nach[0] - von[0]) * t
+            z = von[1] + (nach[1] - von[1]) * t
+            b = m.band(m.vr, z, r=0.25)
+            nah = b[np.abs(b[:, 0] - x) < 0.025]
+            if len(nah) == 0:
+                nah = b
+            y = nah[:, 1].min() - abstand if vorne else nah[:, 1].max() + abstand
+            reihe.append((x, y, z))
+        seiten.append(reihe)
+    for reihe in seiten:
+        oben = [bm.verts.new((x, y, z + breite / 2)) for x, y, z in reihe]
+        unten = [bm.verts.new((x, y, z - breite / 2)) for x, y, z in reihe]
+        for i in range(len(reihe) - 1):
+            bm.faces.new((oben[i], oben[i + 1], unten[i + 1], unten[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    obj = _objekt("Gurt", bm)
+    dicke(obj, 0.005)
+    return obj
+
+
+def laterne(hoehe=0.2):
+    """Laterne entlang -z (Henkel oben bei z=0); gibt [(form, teil)] zurück,
+    teil ist 'metall' oder 'glas'."""
+    r = hoehe * 0.28
+    teile = []
+    boden = kegelstumpf(r * 1.05, r, hoehe * 0.12, 16)
+    verschiebe(boden, Vector((0, 0, -hoehe)))
+    teile.append((boden, "metall"))
+    glas = kegelstumpf(r * 0.8, r * 0.8, hoehe * 0.5, 16)
+    verschiebe(glas, Vector((0, 0, -hoehe * 0.88)))
+    teile.append((glas, "glas"))
+    dach = kegelstumpf(r * 1.05, r * 0.35, hoehe * 0.22, 16)
+    verschiebe(dach, Vector((0, 0, -hoehe * 0.38)))
+    teile.append((dach, "metall"))
+    for a in range(4):
+        w = a * math.pi / 2 + math.pi / 4
+        stab = kegelstumpf(0.004, 0.004, hoehe * 0.5, 6)
+        verschiebe(stab, Vector((math.cos(w) * r * 0.85, math.sin(w) * r * 0.85, -hoehe * 0.88)))
+        teile.append((stab, "metall"))
+    henkel = rohr([Vector((r * 0.9 * math.cos(math.pi * t / 10), 0, -hoehe * 0.16 + r * 0.7 * math.sin(math.pi * t / 10)))
+                   for t in range(11)], 0.004, 6)
+    teile.append((henkel, "metall"))
+    return teile
+
+
+def zeige_entlang(richtung):
+    """Drehmatrix, die +z auf `richtung` legt."""
+    return Vector((0, 0, 1)).rotation_difference(richtung.normalized()).to_matrix()
+
+
 # --- Zubehör anbringen ------------------------------------------------------
 
 def setze(obj, mat, ort=None, neigung=(0, 0, 0), glaetten=True):
-    """Dreht (Grad, XYZ) und verschiebt die Form an ihren Platz in der Welt
-    und gibt ihr das Material."""
-    m = Matrix.Translation(ort or Vector()) @ Euler([math.radians(a) for a in neigung]).to_matrix().to_4x4()
+    """Dreht (Grad, XYZ, oder eine fertige Drehmatrix) und verschiebt die
+    Form an ihren Platz in der Welt und gibt ihr das Material."""
+    if isinstance(neigung, Matrix):
+        drehung = neigung.to_4x4()
+    else:
+        drehung = Euler([math.radians(a) for a in neigung]).to_matrix().to_4x4()
+    m = Matrix.Translation(ort or Vector()) @ drehung
     obj.data.transform(m)
     obj.data.materials.clear()
     obj.data.materials.append(mat)

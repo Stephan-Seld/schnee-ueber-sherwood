@@ -68,7 +68,9 @@ def teil(teile, wort):
 
 def faerben(teile):
     stiefel = figur.punkte(teil(teile, "boots"))
-    figur.kuerze(teil(teile, "pants"), stiefel[:, 2].max() - 0.06)
+    # Hosenbeine enden im Stiefel, der Bund unter dem Gürtel.
+    taille = figur.knochen(teil(teile, ".body").parent, "spine_01")[0]
+    figur.kuerze(teil(teile, "pants"), stiefel[:, 2].max() - 0.06, taille.z - 0.03)
     for name, obj in teile.items():
         n = name.lower()
         if "sweater" in n:
