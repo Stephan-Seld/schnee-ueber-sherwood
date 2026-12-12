@@ -1,5 +1,5 @@
 extends Node3D
-## Der verschneite Wald. Pflanzt Platzhalter-Bäume, berechnet daraus die
+## Der verschneite Wald. Pflanzt Tannen und Kleinzeug, berechnet daraus die
 ## begehbare Fläche und schickt die Spielfigur dorthin, wo getippt wird.
 ## Zu Beginn steht hier der Startbildschirm (skripte/auswahl.gd).
 
@@ -24,6 +24,7 @@ const DICHTE_AUSSEN := 0.9
 @onready var _schneefall: GPUParticles3D = $Schneefall
 
 var _marken_tween: Tween
+var _baumorte: Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -155,22 +156,69 @@ func _pflanze_baeume() -> void:
 			var lage := Transform3D(Basis(Vector3.UP, drehung).scaled(Vector3.ONE * groesse), ort)
 			if drinnen:
 				innen.append(lage)
+				_baumorte.append(ort)
 				_gelaende.add_child(_stamm(ort, groesse))
 			else:
 				aussen.append(lage)
-	var baum := _baum_mesh()
-	_baeume.multimesh = _vielfach(baum, innen)
-	_randwald.multimesh = _vielfach(baum, aussen)
+	var baum := Natur.tanne([_material(Natur.STAMM), _material(Natur.NADELN, true), _material(Natur.SCHNEE)])
+	_baeume.multimesh = _vielfach(baum, innen, zufall)
+	_randwald.multimesh = _vielfach(baum, aussen, zufall)
+	_streue_kleinzeug()
 
 
-func _vielfach(mesh: Mesh, lagen: Array[Transform3D]) -> MultiMesh:
+## Büsche, Steine, Schneehügel und umgefallene Stämme zwischen den Bäumen;
+## nicht auf den Lichtungen, damit nichts im Weg liegt.
+func _streue_kleinzeug() -> void:
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = 99
+	var schnee := _material(Natur.SCHNEE)
+	var arten := [
+		[Natur.busch([_material(Color(0.14, 0.3, 0.17), true), schnee]), 170, 0.7, 1.4],
+		[Natur.stein([_steinstoff(), schnee]), 70, 0.5, 1.3],
+		[Natur.huegel(schnee), 60, 0.8, 1.8],
+		[Natur.baumstamm([_material(Natur.STAMM), schnee]), 14, 0.9, 1.2],
+	]
+	var grenze := GROESSE * 0.5 - 2.0
+	for art in arten:
+		var lagen: Array[Transform3D] = []
+		var versuche := 0
+		while lagen.size() < art[1] and versuche < art[1] * 20:
+			versuche += 1
+			var ort := Vector3(zufall.randf_range(-grenze, grenze), 0, zufall.randf_range(-grenze, grenze))
+			var abstand := Vector2(ort.x, ort.z).length()
+			if abstand < LICHTUNG - 0.6 or Hoehle.ist_frei(ort) or Burg.ist_frei(ort) or Dorf.ist_frei(ort):
+				continue
+			if _baumorte.any(func(b: Vector3) -> bool: return b.distance_to(ort) < 1.3):
+				continue
+			var g := zufall.randf_range(art[2], art[3])
+			lagen.append(Transform3D(Basis(Vector3.UP, zufall.randf() * TAU).scaled(Vector3.ONE * g), ort))
+		var knoten := MultiMeshInstance3D.new()
+		knoten.multimesh = _vielfach(art[0], lagen, zufall)
+		knoten.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if art[1] > 100 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		add_child(knoten)
+
+
+## Jede Kopie bekommt einen leicht anderen Farbton (wirkt nur auf
+## Materialien, die die Instanzfarbe nutzen: Nadeln, Blätter).
+func _vielfach(mesh: Mesh, lagen: Array[Transform3D], zufall: RandomNumberGenerator) -> MultiMesh:
 	var vielfach := MultiMesh.new()
 	vielfach.transform_format = MultiMesh.TRANSFORM_3D
+	vielfach.use_colors = true
 	vielfach.mesh = mesh
 	vielfach.instance_count = lagen.size()
 	for i in lagen.size():
 		vielfach.set_instance_transform(i, lagen[i])
+		var hell := zufall.randf_range(0.82, 1.15)
+		vielfach.set_instance_color(i, Color(hell * zufall.randf_range(0.95, 1.05), hell, hell * zufall.randf_range(0.92, 1.04)))
 	return vielfach
+
+
+func _steinstoff() -> StandardMaterial3D:
+	var m := Burg.steinstoff(Color(0.5, 0.5, 0.52), 0.6, false)
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	m.distance_fade_min_distance = 4.0
+	m.distance_fade_max_distance = 7.5
+	return m
 
 
 ## Der Stamm samt unterster Zweige ist für die Figur ein Hindernis.
@@ -202,56 +250,12 @@ func _baue_grenzen() -> void:
 		_gelaende.add_child(wand)
 
 
-## Platzhalter-Tanne: Stamm, drei Nadelstufen, jede mit Schneekappe.
-## Drei Oberflächen, damit der ganze Wald in drei Zeichenaufrufen entsteht.
-func _baum_mesh() -> ArrayMesh:
-	var stamm := CylinderMesh.new()
-	stamm.top_radius = 0.12
-	stamm.bottom_radius = 0.18
-	stamm.height = 1.4
-	stamm.radial_segments = 8
-	stamm.rings = 1
-
-	var nadeln := []
-	var kappen := []
-	# Je Stufe: unterer Radius, Höhe, Höhe des unteren Rands.
-	for stufe in [[1.3, 1.6, 0.9], [1.0, 1.4, 1.8], [0.7, 1.2, 2.6]]:
-		var kegel := _kegel(stufe[0], stufe[1])
-		nadeln.append([kegel, Vector3(0.0, stufe[2] + stufe[1] * 0.5, 0.0)])
-		var kappe := _kegel(stufe[0] * 0.62, stufe[1] * 0.55)
-		kappen.append([kappe, Vector3(0.0, stufe[2] + stufe[1] - kappe.height * 0.5 + 0.04, 0.0)])
-
-	var mesh := ArrayMesh.new()
-	_fuege_an(mesh, [[stamm, Vector3(0.0, 0.7, 0.0)]], _material(Color(0.33, 0.22, 0.14)))
-	_fuege_an(mesh, nadeln, _material(Color(0.11, 0.26, 0.15)))
-	_fuege_an(mesh, kappen, _material(Color(0.95, 0.96, 1.0)))
-	return mesh
-
-
-func _kegel(radius: float, hoehe: float) -> CylinderMesh:
-	var kegel := CylinderMesh.new()
-	kegel.top_radius = 0.0
-	kegel.bottom_radius = radius
-	kegel.height = hoehe
-	kegel.radial_segments = 9
-	kegel.rings = 1
-	return kegel
-
-
-func _fuege_an(ziel: ArrayMesh, teile: Array, material: Material) -> void:
-	var werkzeug := SurfaceTool.new()
-	werkzeug.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for teil in teile:
-		werkzeug.append_from(teil[0], 0, Transform3D(Basis(), teil[1]))
-	werkzeug.commit(ziel)
-	ziel.surface_set_material(ziel.get_surface_count() - 1, material)
-
-
 ## Nahe an der Kamera werden Bäume durchsichtig, damit sie die Figur
 ## nicht verdecken. Das Rastern (dither) ist auch auf Tablets billig.
-func _material(farbe: Color) -> StandardMaterial3D:
+func _material(farbe: Color, getoent := false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = farbe
+	material.vertex_color_use_as_albedo = getoent
 	material.roughness = 0.9
 	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
 	material.distance_fade_min_distance = 4.0

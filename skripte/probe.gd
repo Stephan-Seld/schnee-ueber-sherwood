@@ -6,7 +6,7 @@ extends Node
 ## Start: godot --path . -- --probe
 ## Die Bilder landen in bau/probe/ (im Editor-Lauf) bzw. user://probe/.
 
-const ZIEL := Vector3(9.0, 0.0, -16.0)
+const ZIEL := Vector3(-8.0, 0.0, -14.0)
 const HOECHSTENS_SEKUNDEN := 20.0
 
 
