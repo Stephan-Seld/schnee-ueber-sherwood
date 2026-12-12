@@ -10,7 +10,8 @@ Konto, ohne Werbung, ohne Datensammlung. Das Konzept steht in
 
 ## Stand
 
-Grundgerüst: ein verschneiter Wald mit Platzhalter-Bäumen und Robin oder
+Zu Beginn wählen die Kinder auf einem Startbildschirm im Wald Robin oder
+Marian (antippen, dann „Los geht's!“). Danach: ein verschneiter Wald mit Platzhalter-Bäumen und Robin oder
 Marian, die dorthin laufen, wo man klickt oder tippt (und sich den Weg um die Bäume selbst suchen),
 Schneefall und eine Kamera, die von selbst folgt. Beide stehen, gehen und
 joggen mit echten Bewegungen. Little John, Much, Bruder Tuck, der
@@ -71,7 +72,8 @@ Es trägt die Knochen-Zuordnung in die Import-Einstellungen ein.
 godot --path . -e                 # Editor öffnen
 godot --path .                    # Spiel starten
 godot --path . -- --probe         # Selbsttest, Fotos in bau/probe/
-godot --path . -- --figur=marian  # mit Marian statt Robin (zum Ansehen geht jede Figur)
+godot --path . -- --probe-start   # Selbsttest des Startbildschirms
+godot --path . -- --figur=marian  # ohne Startbildschirm, mit Marian (jede Figur geht)
 
 godot --headless --path . --export-debug "macOS" "bau/macos/Schnee über Sherwood.app"
 godot --headless --path . --export-debug "Windows" "bau/windows/Schnee über Sherwood.exe"

@@ -22,7 +22,6 @@ shape = SubResource("form")
 libraries = {
 &"": ExtResource("3_bewegungen")
 }
-autoplay = &"Idle"
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.5

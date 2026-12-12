@@ -1,6 +1,7 @@
 extends Node3D
 ## Der verschneite Wald. Pflanzt Platzhalter-Bäume, berechnet daraus die
 ## begehbare Fläche und schickt die Spielfigur dorthin, wo getippt wird.
+## Zu Beginn steht hier der Startbildschirm (skripte/auswahl.gd).
 
 ## Kantenlänge der begehbaren Fläche in Metern; dahinter steht nur Kulisse.
 const GROESSE := 80.0
@@ -29,8 +30,24 @@ func _ready() -> void:
 	_pflanze_baeume()
 	_baue_grenzen()
 	_gelaende.bake_navigation_mesh(false)
-	if OS.get_cmdline_user_args().has("--probe"):
+	var args := OS.get_cmdline_user_args()
+	if args.has("--probe"):
 		add_child(preload("res://skripte/probe.gd").new())
+	elif not _hat_figur_vorgabe(args):
+		var auswahl := preload("res://skripte/auswahl.gd").new()
+		auswahl.name = "Auswahl"
+		auswahl.richte_ein(self, _figur, _kamera)
+		add_child(auswahl)
+		if args.has("--probe-start"):
+			add_child(preload("res://skripte/probe_start.gd").new())
+
+
+## Wer mit --figur=… startet, will direkt spielen (zum Ausprobieren).
+func _hat_figur_vorgabe(args: PackedStringArray) -> bool:
+	for a in args:
+		if a.begins_with("--figur="):
+			return true
+	return false
 
 
 func _process(_delta: float) -> void:
