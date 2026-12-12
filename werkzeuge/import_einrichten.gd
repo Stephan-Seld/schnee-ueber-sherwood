@@ -18,6 +18,7 @@ const FIGUREN := {
 	"res://figuren/much/much.glb": "Much/Skeleton3D",
 	"res://figuren/sheriff/sheriff.glb": "Sheriff/Skeleton3D",
 	"res://figuren/weihnachtsmann/weihnachtsmann.glb": "Weihnachtsmann/Skeleton3D",
+	"res://figuren/tuck/tuck.glb": "Tuck/Skeleton3D",
 }
 const BEWEGUNGEN := "res://figuren/bewegungen/ual_standard.glb"
 const BEWEGUNGEN_SKELETT := "Rig/Skeleton3D"

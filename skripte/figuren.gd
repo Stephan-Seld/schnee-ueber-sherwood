@@ -9,6 +9,7 @@ const AUSSEHEN := {
 	&"much": preload("res://figuren/much/much.glb"),
 	&"sheriff": preload("res://figuren/sheriff/sheriff.glb"),
 	&"weihnachtsmann": preload("res://figuren/weihnachtsmann/weihnachtsmann.glb"),
+	&"tuck": preload("res://figuren/tuck/tuck.glb"),
 }
 const BEWEGUNGEN := preload("res://figuren/bewegungen/ual_standard.glb")
 

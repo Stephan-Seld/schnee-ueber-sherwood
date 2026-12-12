@@ -398,12 +398,13 @@ def _konvexe_radien(punkte2d, segmente):
 
 
 def huelle(quellen, mitte, hoehen, abstand, segmente=32, band=0.012, max_radius=None, glaettung=1,
-           konvex=True, luecke=0.0, ringe_zurueck=False):
+           konvex=True, luecke=0.0, ringe_zurueck=False, luecke_winkel=-90.0):
     """Röhre, die sich in den angegebenen Höhen um die Punkte `quellen`
     legt (plus `abstand`, Zahl oder Liste je Höhe). Für Gürtel, Schal,
     Umhang und Rocksaum.
 
-    `luecke` (Grad) lässt vorn eine Öffnung, z. B. für eine offene Weste.
+    `luecke` (Grad, halbe Breite) lässt eine Öffnung, vorn (-90°) für eine
+    offene Weste, hinten (90°) für eine Schürze.
     Mit `ringe_zurueck` gibt es zusätzlich die Ringe als Punktlisten
     zurück; Punkte in der Lücke sind dort None."""
     cx, cy = mitte
@@ -451,7 +452,7 @@ def huelle(quellen, mitte, hoehen, abstand, segmente=32, band=0.012, max_radius=
         ringe.append(ring)
     def offen(k):
         a = (k + 1) / segmente * 2 * math.pi - math.pi  # Mitte zwischen Punkt k und k+1
-        return abs((a + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) < math.radians(luecke)
+        return abs((a - math.radians(luecke_winkel) + math.pi) % (2 * math.pi) - math.pi) < math.radians(luecke)
 
     def punkt_offen(k):
         return luecke and offen(k) and offen((k - 1) % segmente)
