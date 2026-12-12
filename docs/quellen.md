@@ -14,6 +14,9 @@ die Quellen trotzdem.
 | Handschuhe | MakeHuman, Paket `gloves01` (`toigo_gloves_short`) | CC0 |
 | Bewegungen | Quaternius, Universal Animation Library (Standard) | CC0 |
 
+Der Drache Funke ist vollständig im Projekt entstanden (Form, Skelett und
+Bewegungen aus `werkzeuge/funke.py`), ebenso das Zubehör aller Figuren.
+
 Werkzeuge (nicht im Spiel enthalten): Blender, MPFB (GPL), Godot (MIT).
 Figurenblätter: erzeugt in der Gemini-App, Prompts in
 [prompts-figurenblaetter.md](prompts-figurenblaetter.md).

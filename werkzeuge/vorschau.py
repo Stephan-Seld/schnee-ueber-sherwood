@@ -32,10 +32,15 @@ sonne.data.energy = 3.0
 sonne.rotation_euler = (math.radians(50), 0, math.radians(30))
 szene.collection.objects.link(sonne)
 
-hoehe = max((o.matrix_world @ Vector(c)).z for o in szene.objects if o.type == "MESH" for c in o.bound_box)
+ecken = [o.matrix_world @ Vector(c) for o in szene.objects if o.type == "MESH" for c in o.bound_box]
+hoehe = max(e.z for e in ecken)
+klein = Vector((min(e.x for e in ecken), min(e.y for e in ecken), 0))
+gross = Vector((max(e.x for e in ecken), max(e.y for e in ecken), 0))
+mitte = (klein + gross) / 2
+breite = max(gross.x - klein.x, gross.y - klein.y)
 kamera = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera"))
 kamera.data.type = "ORTHO"
-kamera.data.ortho_scale = hoehe * 1.12
+kamera.data.ortho_scale = max(hoehe, breite * 1100 / 700) * 1.08
 szene.collection.objects.link(kamera)
 szene.camera = kamera
 
@@ -43,7 +48,7 @@ os.makedirs(os.path.dirname(ziel), exist_ok=True)
 # Die Figur schaut in Blender nach -Y; die Kamera wandert um sie herum.
 for i, (name, winkel) in enumerate([("vorn", 0), ("schraeg", 35), ("seite", 90), ("hinten", 180)]):
     a = math.radians(winkel)
-    kamera.location = (6 * math.sin(a), -6 * math.cos(a), hoehe / 2)
+    kamera.location = (mitte.x + 6 * math.sin(a), mitte.y - 6 * math.cos(a), hoehe / 2)
     kamera.rotation_euler = (math.radians(90), 0, a)
     szene.render.filepath = os.path.abspath(f"{ziel}_{i}{name}.png")
     bpy.ops.render.render(write_still=True)

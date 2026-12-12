@@ -16,8 +16,8 @@ var _spielfigur: Node3D
 
 
 func _ready() -> void:
-	Figuren.zeige(wer, _koerper, _bewegung)
-	_bewegung.play(&"Idle")
+	_bewegung = Figuren.zeige(wer, _koerper, _bewegung)
+	_bewegung.play(Figuren.bewegung(_bewegung, &"stehen"))
 	# Nicht alle im Gleichtakt atmen lassen.
 	_bewegung.seek(randf() * _bewegung.current_animation_length)
 	_spielfigur = get_tree().get_first_node_in_group(&"spielfigur")

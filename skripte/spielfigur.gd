@@ -34,7 +34,7 @@ func _ready() -> void:
 
 ## Setzt das Aussehen der Figur (Robin oder Marian).
 func zeige(name: String) -> void:
-	Figuren.zeige(StringName(name), _koerper, _bewegung)
+	_bewegung = Figuren.zeige(StringName(name), _koerper, $Bewegung)
 	wer = name
 
 
@@ -86,8 +86,8 @@ func _richtung_zum_ziel() -> Vector3:
 func _bewege_glieder() -> void:
 	var schnell := Vector2(velocity.x, velocity.z).length()
 	if schnell > 0.2:
-		_bewegung.play(&"Jog_Fwd", 0.2)
+		_bewegung.play(Figuren.bewegung(_bewegung, &"laufen"), 0.2)
 		_bewegung.speed_scale = clampf(schnell / JOGGEN_TEMPO, 0.6, 1.6)
 	else:
-		_bewegung.play(&"Idle", 0.3)
+		_bewegung.play(Figuren.bewegung(_bewegung, &"stehen"), 0.3)
 		_bewegung.speed_scale = 1.0

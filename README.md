@@ -13,8 +13,8 @@ Konto, ohne Werbung, ohne Datensammlung. Das Konzept steht in
 Grundgerüst: ein verschneiter Wald mit Platzhalter-Bäumen und Robin oder
 Marian, die dorthin laufen, wo man klickt oder tippt (und sich den Weg um die Bäume selbst suchen),
 Schneefall und eine Kamera, die von selbst folgt. Beide stehen, gehen und
-joggen mit echten Bewegungen. Little John, Much, Bruder Tuck und der
-Weihnachtsmann stehen auf der Lichtung und schauen sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
+joggen mit echten Bewegungen. Little John, Much, Bruder Tuck, der
+Weihnachtsmann und der Drache Funke stehen auf der Lichtung und schauen sich nach der Spielfigur um. Auf dem Laptop geht auch WASD, die
 Pfeiltasten oder ein Gamepad.
 
 ## Werkzeuge
@@ -54,7 +54,13 @@ $B --background --factory-startup --python werkzeuge/vorschau.py -- figuren/robi
 godot --headless --path . --import
 ```
 
-Bei einer neuen Figur: Eintrag in `werkzeuge/import_einrichten.gd`
+Funke ist als Drache anders gebaut (`werkzeuge/funke.py`): ohne MakeHuman,
+mit eigenem Skelett und eigenen Bewegungen (stehen, laufen, fliegen). Mit
+`-- --vorschau` rendert das Skript zusätzlich Momente aus jeder Bewegung nach
+`bau/vorschau/funke_*.png`. Er braucht keinen Eintrag in
+`import_einrichten.gd`.
+
+Bei einem neuen Menschen: Eintrag in `werkzeuge/import_einrichten.gd`
 ergänzen und das Skript einmal laufen lassen
 (`godot --headless --path . --script werkzeuge/import_einrichten.gd`).
 Es trägt die Knochen-Zuordnung in die Import-Einstellungen ein.
