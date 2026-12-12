@@ -33,6 +33,10 @@ func _ready() -> void:
 	hoehle.name = "Hoehle"
 	add_child(hoehle)
 	hoehle.baue(_gelaende)
+	var burg := Burg.new()
+	burg.name = "Burg"
+	add_child(burg)
+	burg.baue(_gelaende)
 	_gelaende.bake_navigation_mesh(false)
 	var args := OS.get_cmdline_user_args()
 	var weiter: Dictionary = Engine.get_meta(&"weiter", {})
@@ -40,9 +44,8 @@ func _ready() -> void:
 		Engine.remove_meta(&"weiter")
 	if args.has("--probe"):
 		add_child(preload("res://skripte/probe.gd").new())
-	elif args.has("--probe-kapitel1") or args.has("--probe-kapitel2"):
-		var n := 1 if args.has("--probe-kapitel1") else 2
-		_starte_kapitel(n)
+	elif _probe_kapitel(args) > 0:
+		_starte_kapitel(_probe_kapitel(args))
 		add_child(load("res://skripte/probe_kapitel.gd").new())
 	elif not weiter.is_empty():
 		_figur.call("zeige", weiter.figur)
@@ -62,6 +65,14 @@ func _starte_kapitel(n: int) -> void:
 	kapitel.name = "Kapitel"
 	kapitel.richte_ein(self, _figur)
 	add_child(kapitel)
+
+
+## --probe-kapitelN startet den Selbsttest für Kapitel N (sonst 0).
+func _probe_kapitel(args: PackedStringArray) -> int:
+	for a in args:
+		if a.begins_with("--probe-kapitel"):
+			return int(a.trim_prefix("--probe-kapitel"))
+	return 0
 
 
 ## Wer mit --figur=… startet, will direkt spielen (zum Ausprobieren).
@@ -135,7 +146,7 @@ func _pflanze_baeume() -> void:
 			var drinnen := absf(ort.x) < grenze and absf(ort.z) < grenze
 			if wurf > (DICHTE_INNEN if drinnen else DICHTE_AUSSEN):
 				continue
-			if Vector2(ort.x, ort.z).length() < LICHTUNG or Hoehle.ist_frei(ort):
+			if Vector2(ort.x, ort.z).length() < LICHTUNG or Hoehle.ist_frei(ort) or Burg.ist_frei(ort):
 				continue
 			var lage := Transform3D(Basis(Vector3.UP, drehung).scaled(Vector3.ONE * groesse), ort)
 			if drinnen:

@@ -72,6 +72,11 @@ func _ready() -> void:
 	_kasten.visible = false
 
 
+## Ob gerade ein Satz auf Weitertippen wartet.
+func wartet() -> bool:
+	return _wartet
+
+
 ## Zeigt den Satz und wartet, bis weitergetippt wird.
 func sage(kennung: String, sprecher: String, satz: String) -> void:
 	_ruf_zaehler += 1

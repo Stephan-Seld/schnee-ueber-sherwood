@@ -60,3 +60,24 @@ zur gewählten Figur passende.
 | k2_12 | Funke | Kein Problem! Tippe auf das Eis, dann puste ich. |
 | k2_zisch | Funke | Zisch! |
 | k2_13 | Little John | Der Weg ist frei! Dahinter liegt die Burg Nottingham. |
+
+## Kapitel 3 „Burg Nottingham“
+
+| Kennung | Wer | Satz |
+|---|---|---|
+| k3_01 | Little John | Da vorne ist die Burg Nottingham. Psst, ganz leise! |
+| k3_02 | Much | Oh je, am Tor stehen zwei Wachen. |
+| k3_03 | Funke | Wirf einen Schneeball! Tippe auf eine Wache. |
+| k3_04 | Wache | Huch! Ist das glatt hier! |
+| k3_05 | Wache | Hilfe, ich sitze im Schnee! |
+| k3_06 | Much | Hihi! Jetzt ist der Weg frei. |
+| k3_07 | Little John | Schnell, durch das Tor! |
+| k3_08 | Much | Da hängen die Geschenke vom Weihnachtsmann! |
+| k3_09 | Little John | Tippe auf die Säcke, dann holen wir sie herunter. |
+| k3_plumps | Much | Plumps! |
+| k3_10 | Sheriff | Halt! Was macht ihr da mit meinen Geschenken? |
+| k3_11_robin | Robin | Die gehören dem Weihnachtsmann! Für alle Kinder! |
+| k3_11_marian | Marian | Die gehören dem Weihnachtsmann! Für alle Kinder! |
+| k3_12 | Sheriff | Pah! Ich habe nie ein Geschenk bekommen … |
+| k3_13 | Funke | Schnell, wir bringen sie in Sicherheit! |
+| k3_14 | Little John | Heute Nacht ist Heiligabend. Dann fliegen wir! |

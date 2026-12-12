@@ -27,6 +27,7 @@ const WURFABSTAND := 7.0
 
 var _ziel_aktiv := false
 var _anvisiert: Ziel  # wartet, bis die Figur nah genug ist
+var _pfeil_schuss := false  # Pfeil (nur Robin, nie auf Figuren) oder Schneeball
 var _wirft := false
 var _hinweg: Node3D  # dorthin geht die Figur, um etwas zu tun
 var _hinweg_aktion: Callable
@@ -101,6 +102,7 @@ func _tue_dort() -> void:
 ## Zielt auf `ziel` und trifft: Robin mit Pfeil und Bogen, Marian mit einem
 ## Schneeball. Ist das Ziel zu weit weg, läuft die Figur erst heran.
 func ziele_auf(ziel: Ziel) -> void:
+	_pfeil_schuss = wer == "robin" and ziel.geschoss != "schneeball"
 	if _wirft or ziel.ist_getroffen:
 		return
 	var abstand := Vector2(ziel.global_position.x - global_position.x, ziel.global_position.z - global_position.z)
@@ -129,11 +131,11 @@ func _werfen(ziel: Ziel) -> void:
 	geschoss.global_position = hand
 	var ankunft := ziel.treffpunkt()
 	var dauer := clampf(hand.distance_to(ankunft) / 14.0, 0.25, 0.8)
-	var bogen := 0.05 if wer == "robin" else 0.35  # Pfeile fliegen flach, Schneebälle im Bogen
+	var bogen := 0.05 if _pfeil_schuss else 0.35  # Pfeile fliegen flach, Schneebälle im Bogen
 	var tw := create_tween()
 	tw.tween_method(func(t: float) -> void:
 		var p := hand.lerp(ankunft, t) + Vector3.UP * sin(PI * t) * bogen * hand.distance_to(ankunft)
-		if wer == "robin" and t < 0.99:
+		if _pfeil_schuss and t < 0.99:
 			geschoss.look_at(hand.lerp(ankunft, t + 0.01) + Vector3.UP * sin(PI * (t + 0.01)) * bogen * hand.distance_to(ankunft))
 		geschoss.global_position = p, 0.0, 1.0, dauer)
 	await tw.finished
@@ -142,10 +144,10 @@ func _werfen(ziel: Ziel) -> void:
 	_wirft = false
 
 
-## Robin: ein Pfeil; Marian: ein Schneeball.
+## Ein Pfeil (Robin auf Dinge) oder ein Schneeball.
 func _geschoss() -> Node3D:
 	var knoten := Node3D.new()
-	if wer == "robin":
+	if _pfeil_schuss:
 		var schaft := MeshInstance3D.new()
 		var z := CylinderMesh.new()
 		z.top_radius = 0.008

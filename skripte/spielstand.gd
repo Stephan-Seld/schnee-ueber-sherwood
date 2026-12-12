@@ -4,7 +4,7 @@ class_name Spielstand
 ## Die Selbsttests speichern nichts.
 
 const DATEI := "user://stand.cfg"
-const LETZTES_KAPITEL := 2
+const LETZTES_KAPITEL := 3
 
 
 static func geschafft() -> int:

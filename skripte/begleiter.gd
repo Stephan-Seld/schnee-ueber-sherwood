@@ -85,6 +85,20 @@ func puste_auf(ort: Vector3) -> void:
 	_pustet = false
 
 
+## Rutscht aus und plumpst in den Schnee; bleibt verdutzt sitzen.
+func plumpse() -> void:
+	_folgt = null
+	_halt()
+	aufmerksam_ab = 0.0
+	var tw := create_tween()
+	tw.tween_property(_koerper, "rotation:x", -0.35, 0.18)
+	tw.tween_property(_koerper, "position:y", -0.46, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_koerper, "rotation:x", 0.0, 0.3)
+	if _bewegung.has_animation(&"Sitting_Idle"):
+		_bewegung.play(&"Sitting_Idle", 0.25)
+	await tw.finished
+
+
 func _plane(ort: Vector3) -> void:
 	var karte := get_world_3d().navigation_map
 	_pfad = NavigationServer3D.map_get_path(karte, global_position, ort, true)

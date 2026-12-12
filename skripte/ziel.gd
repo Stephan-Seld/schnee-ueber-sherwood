@@ -1,17 +1,28 @@
 class_name Ziel
 extends StaticBody3D
-## Etwas, das man treffen kann: eine Zielscheibe oder ein Apfel auf einem
-## Pfahl. Antippen lässt die Spielfigur zielen; jeder Wurf trifft.
+## Etwas, das man treffen kann: eine Zielscheibe, ein Apfel auf einem
+## Pfahl, ein Geschenkesack an einem Seil oder eine Wache (die nur mit
+## Schneebällen, nie mit Pfeilen). Antippen lässt die Spielfigur zielen;
+## jeder Wurf trifft.
 ## Liegt auf der Physik-Ebene 3 („Ziele“), damit der Wald Antippen von
 ## Laufen unterscheiden kann.
 
 signal getroffen(ziel: Ziel)
 
-enum Art { SCHEIBE, APFEL }
+enum Art { SCHEIBE, APFEL, SACK, WACHE }
 
 @export var art := Art.SCHEIBE
+## "auto": Robin schießt Pfeile, Marian wirft Schneebälle;
+## "schneeball": immer Schneebälle (für Figuren).
+var geschoss := "auto"
 
-var ist_getroffen := false
+var ist_getroffen := false:
+	set(wert):
+		ist_getroffen = wert
+		erledigt = wert
+var erledigt := false
+var _sack: Node3D
+var _seil_unten: MeshInstance3D
 var _mitte: Node3D  # dort landet das Geschoss
 var _apfel: MeshInstance3D
 var _scheibe: Node3D
@@ -20,12 +31,19 @@ var _scheibe: Node3D
 func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 0
+	add_to_group(&"ziele")
 	_mitte = Node3D.new()
 	add_child(_mitte)
-	if art == Art.SCHEIBE:
-		_baue_scheibe()
-	else:
-		_baue_apfel()
+	match art:
+		Art.SCHEIBE:
+			_baue_scheibe()
+		Art.APFEL:
+			_baue_apfel()
+		Art.SACK:
+			_baue_sack()
+		Art.WACHE:
+			geschoss = "schneeball"
+			_baue_wache()
 
 
 func angetippt(figur: Node3D) -> void:
@@ -52,6 +70,14 @@ func treffer(geschoss: Node3D) -> void:
 		var tw := create_tween()
 		for winkel in [-0.18, 0.12, -0.06, 0.0]:
 			tw.tween_property(_scheibe, "rotation:x", winkel, 0.12)
+	elif art == Art.SACK:
+		geschoss.queue_free()
+		_seil_unten.visible = false
+		var tw := create_tween()
+		tw.tween_property(_sack, "position:y", 0.32, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(_sack, "rotation:z", 0.35, 0.6)
+	elif art == Art.WACHE:
+		geschoss.queue_free()
 	else:
 		geschoss.queue_free()
 		var start := _apfel.position
@@ -154,6 +180,78 @@ func _baue_apfel() -> void:
 	kapsel.height = 1.4
 	form.shape = kapsel
 	form.position.y = 0.75
+	add_child(form)
+
+
+## Ein Geschenkesack hängt an einem Seil vom Balken (Höhe Burg.BALKEN_HOEHE).
+func _baue_sack() -> void:
+	var seil_stoff := _stoff(Color(0.7, 0.6, 0.42), 1.0)
+	var oben := MeshInstance3D.new()
+	var z := CylinderMesh.new()
+	z.top_radius = 0.018
+	z.bottom_radius = 0.018
+	z.height = 0.5
+	z.material = seil_stoff
+	oben.mesh = z
+	oben.position.y = Burg.BALKEN_HOEHE - 0.25
+	add_child(oben)
+	_seil_unten = MeshInstance3D.new()
+	var u := CylinderMesh.new()
+	u.top_radius = 0.018
+	u.bottom_radius = 0.018
+	u.height = 0.45
+	u.material = seil_stoff
+	_seil_unten.mesh = u
+	_seil_unten.position.y = Burg.BALKEN_HOEHE - 0.72
+	add_child(_seil_unten)
+	_sack = Node3D.new()
+	_sack.position.y = 1.85
+	add_child(_sack)
+	var bauch := MeshInstance3D.new()
+	var kugel := SphereMesh.new()
+	kugel.radius = 0.36
+	kugel.height = 0.8
+	kugel.material = _stoff(Color(0.66, 0.52, 0.34), 1.0)
+	bauch.mesh = kugel
+	_sack.add_child(bauch)
+	var hals := MeshInstance3D.new()
+	var h := CylinderMesh.new()
+	h.top_radius = 0.12
+	h.bottom_radius = 0.07
+	h.height = 0.18
+	h.material = kugel.material
+	hals.mesh = h
+	hals.position.y = 0.44
+	_sack.add_child(hals)
+	var farben := [Color(0.75, 0.15, 0.12), Color(0.2, 0.45, 0.25), Color(0.9, 0.72, 0.25)]
+	for i in 3:
+		var paket := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.16, 0.16, 0.16)
+		b.material = _stoff(farben[i], 0.7)
+		paket.mesh = b
+		paket.position = Vector3(-0.1 + 0.1 * i, 0.5 + 0.05 * (i % 2), 0.04 * (i - 1))
+		paket.rotation.y = 0.5 * i
+		_sack.add_child(paket)
+	_mitte.position = Vector3(0, Burg.BALKEN_HOEHE - 0.6, 0)
+	var form := CollisionShape3D.new()
+	var kapsel := CapsuleShape3D.new()
+	kapsel.radius = 0.45
+	kapsel.height = 2.4
+	form.shape = kapsel
+	form.position.y = 2.1
+	add_child(form)
+
+
+## Unsichtbare Zielfläche an einer Wache; die Wache selbst ist ein Begleiter.
+func _baue_wache() -> void:
+	_mitte.position = Vector3(0, 1.62, 0)
+	var form := CollisionShape3D.new()
+	var kapsel := CapsuleShape3D.new()
+	kapsel.radius = 0.4
+	kapsel.height = 1.9
+	form.shape = kapsel
+	form.position.y = 0.95
 	add_child(form)
 
 
