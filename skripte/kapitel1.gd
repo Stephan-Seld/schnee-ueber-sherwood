@@ -67,11 +67,11 @@ func _ablauf() -> void:
 	await weihnachtsmann.gehe_weg(WEIHNACHTSMANN_ZIEL, 1.8)
 	await _blase.sage("k1_06", "Weihnachtsmann", "Ho, ho … oh je. Hallo, ihr Lieben.")
 	await _blase.sage("k1_07", "Weihnachtsmann", "Der Sheriff hat mir alle Geschenke gestohlen!")
-	await _blase.sage("k1_08", "Weihnachtsmann", "Und meine Rentiere sind erkältet. Mein Schlitten steht still.")
+	await _blase.sage("k1_08", "Weihnachtsmann", "Und meine Rentiere sind erkältet. Ohne sie kann mein Schlitten nicht fliegen.")
 	await _blase.sage("k1_09_" + String(_figur.get("wer")), _name, "Keine Sorge, wir helfen dir!")
 	await _blase.sage("k1_10", "Much", "Die Äpfel sind für deine Rentiere!")
 	await _blase.sage("k1_11", "Weihnachtsmann", "Danke! Ihr seid wirklich gute Freunde.")
-	await _blase.sage("k1_12", "Little John", "Morgen gehen wir los. Im Wald gibt es eine Höhle mit einem Geheimnis …")
+	await _blase.sage("k1_12", "Little John", "Morgen suchen wir die Geschenke. Im Wald gibt es eine Höhle mit einem Geheimnis …")
 
 	# 5) Ende
 	_zeige_ende()

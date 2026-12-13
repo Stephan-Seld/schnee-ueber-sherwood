@@ -76,7 +76,7 @@ func _ablauf() -> void:
 	# 2) An der Höhle
 	await _blase.sage("k2_03", "Much", "Psst! Da drin liegt jemand.")
 	await _blase.sage("k2_04", "Funke", "Brrr … mir ist so kalt. Mein Feuer ist ausgegangen.")
-	await _blase.sage("k2_05_" + _wer, "Little John", "Wir machen dir ein Feuer! %s, sammle fünf Stücke Holz." % _name)
+	await _blase.sage("k2_05_" + _wer, "Little John", "Wir machen dir ein Feuer! %s, sammle fünf Holzstücke." % _name)
 
 	# 3) Holz sammeln
 	var holz: Array = []
@@ -125,7 +125,7 @@ func _ablauf() -> void:
 		_wald.add_child(e)
 		e.global_position = ort
 		eis.append(e)
-	await _blase.sage("k2_12", "Funke", "Kein Problem! Tippe auf das Eis, dann puste ich.")
+	await _blase.sage("k2_12", "Funke", "Kein Problem! Tippe auf das Eis, dann puste ich es weg.")
 	_antippbar = eis
 	for n in eis.size():
 		_pfeil.zeige_auf(_naechstes(eis))

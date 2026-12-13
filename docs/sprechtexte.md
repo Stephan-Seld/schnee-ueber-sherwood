@@ -32,12 +32,12 @@ sie froh.
 | k1_05 | Little John | Schaut mal, wer da kommt! |
 | k1_06 | Weihnachtsmann | Ho, ho … oh je. Hallo, ihr Lieben. |
 | k1_07 | Weihnachtsmann | Der Sheriff hat mir alle Geschenke gestohlen! |
-| k1_08 | Weihnachtsmann | Und meine Rentiere sind erkältet. Mein Schlitten steht still. |
+| k1_08 | Weihnachtsmann | Und meine Rentiere sind erkältet. Ohne sie kann mein Schlitten nicht fliegen. |
 | k1_09_robin | Robin | Keine Sorge, wir helfen dir! |
 | k1_09_marian | Marian | Keine Sorge, wir helfen dir! |
 | k1_10 | Much | Die Äpfel sind für deine Rentiere! |
 | k1_11 | Weihnachtsmann | Danke! Ihr seid wirklich gute Freunde. |
-| k1_12 | Little John | Morgen gehen wir los. Im Wald gibt es eine Höhle mit einem Geheimnis … |
+| k1_12 | Little John | Morgen suchen wir die Geschenke. Im Wald gibt es eine Höhle mit einem Geheimnis … |
 
 ## Kapitel 2 „Funkes Höhle“
 
@@ -48,8 +48,8 @@ sie froh.
 | k2_02 | Much | Ich glaube, sie ist dort hinten. Komm mit! |
 | k2_03 | Much | Psst! Da drin liegt jemand. |
 | k2_04 | Funke | Brrr … mir ist so kalt. Mein Feuer ist ausgegangen. |
-| k2_05_robin | Little John | Wir machen dir ein Feuer! Robin, sammle fünf Stücke Holz. |
-| k2_05_marian | Little John | Wir machen dir ein Feuer! Marian, sammle fünf Stücke Holz. |
+| k2_05_robin | Little John | Wir machen dir ein Feuer! Robin, sammle fünf Holzstücke. |
+| k2_05_marian | Little John | Wir machen dir ein Feuer! Marian, sammle fünf Holzstücke. |
 | k2_eins | Much | Eins! |
 | k2_zwei | Much | Zwei! |
 | k2_drei | Much | Drei! |
@@ -62,7 +62,7 @@ sie froh.
 | k2_09_marian | Marian | Wir suchen die Geschenke vom Weihnachtsmann. Hilfst du uns? |
 | k2_10 | Funke | Na klar! Ich komme mit. |
 | k2_11 | Little John | Oh nein, der Weg ist voller Eis. |
-| k2_12 | Funke | Kein Problem! Tippe auf das Eis, dann puste ich. |
+| k2_12 | Funke | Kein Problem! Tippe auf das Eis, dann puste ich es weg. |
 | k2_zisch | Funke | Zisch! |
 | k2_13 | Little John | Der Weg ist frei! Dahinter liegt die Burg Nottingham. |
 
@@ -83,9 +83,9 @@ sie froh.
 | k3_10 | Sheriff | Halt! Was macht ihr da mit meinen Geschenken? |
 | k3_11_robin | Robin | Die gehören dem Weihnachtsmann! Für alle Kinder! |
 | k3_11_marian | Marian | Die gehören dem Weihnachtsmann! Für alle Kinder! |
-| k3_12 | Sheriff | Pah! Ich habe nie ein Geschenk bekommen … |
+| k3_12 | Sheriff | Pah! Ich habe noch nie ein Geschenk bekommen … |
 | k3_13 | Funke | Schnell, wir bringen sie in Sicherheit! |
-| k3_14 | Little John | Heute Nacht ist Heiligabend. Dann fliegen wir! |
+| k3_14 | Little John | Morgen ist Heiligabend. Dann fliegen wir! |
 
 ## Kapitel 4 „Heiligabend-Flug“
 
@@ -101,13 +101,13 @@ sie froh.
 | k4_ruf1 | Weihnachtsmann | Ho, ho, ho! |
 | k4_ruf2 | Funke | Treffer! |
 | k4_ruf3 | Weihnachtsmann | Wunderbar! |
-| k4_07 | Weihnachtsmann | Alle Kinder im Dorf haben ein Geschenk. |
+| k4_07 | Weihnachtsmann | Jetzt haben alle Kinder im Dorf ein Geschenk. |
 | k4_08_robin | Robin | Einer fehlt noch … der Sheriff! |
 | k4_08_marian | Marian | Einer fehlt noch … der Sheriff! |
 | k4_09 | Weihnachtsmann | Du hast recht. Ein Geschenk für den Sheriff! |
 | k4_10 | Sheriff | Für mich? Ein Geschenk? Für mich ganz allein? |
 | k4_11 | Sheriff | Danke! Es tut mir leid, dass ich alles gestohlen habe. |
-| k4_12 | Weihnachtsmann | Teilen ist schöner als stehlen. |
+| k4_12 | Weihnachtsmann | Teilen ist schöner als Stehlen. |
 | k4_13 | Alle | Frohe Weihnachten! |
 
 ## Bilderbuch-Seiten (Erzählstimme, ohne Filter)

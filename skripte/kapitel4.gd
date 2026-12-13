@@ -120,7 +120,7 @@ func _ablauf() -> void:
 	# 3) Über dem Dorf
 	await _blase.sage("k4_06", "Weihnachtsmann", "Da unten ist das Dorf. Tippe auf einen Schornstein, dann fliegt ein Geschenk hinein!")
 	await _beschenke(dorf.schornsteine)
-	await _blase.sage("k4_07", "Weihnachtsmann", "Alle Kinder im Dorf haben ein Geschenk.")
+	await _blase.sage("k4_07", "Weihnachtsmann", "Jetzt haben alle Kinder im Dorf ein Geschenk.")
 	await _blase.sage("k4_08_" + _wer, _name, "Einer fehlt noch … der Sheriff!")
 	await _blase.sage("k4_09", "Weihnachtsmann", "Du hast recht. Ein Geschenk für den Sheriff!")
 
@@ -179,7 +179,7 @@ func _ablauf() -> void:
 	await _aufblenden()
 	await _blase.sage("k4_10", "Sheriff", "Für mich? Ein Geschenk? Für mich ganz allein?")
 	await _blase.sage("k4_11", "Sheriff", "Danke! Es tut mir leid, dass ich alles gestohlen habe.")
-	await _blase.sage("k4_12", "Weihnachtsmann", "Teilen ist schöner als stehlen.")
+	await _blase.sage("k4_12", "Weihnachtsmann", "Teilen ist schöner als Stehlen.")
 	sheriff.spiele(&"Dance", 0.3)
 	await _blase.sage("k4_13", "Alle", "Frohe Weihnachten!")
 

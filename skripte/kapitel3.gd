@@ -137,9 +137,9 @@ func _ablauf() -> void:
 	sheriff.aufmerksam_ab = 12.0
 	await _blase.sage("k3_10", "Sheriff", "Halt! Was macht ihr da mit meinen Geschenken?")
 	await _blase.sage("k3_11_" + _wer, _name, "Die gehören dem Weihnachtsmann! Für alle Kinder!")
-	await _blase.sage("k3_12", "Sheriff", "Pah! Ich habe nie ein Geschenk bekommen …")
+	await _blase.sage("k3_12", "Sheriff", "Pah! Ich habe noch nie ein Geschenk bekommen …")
 	await _blase.sage("k3_13", "Funke", "Schnell, wir bringen sie in Sicherheit!")
-	await _blase.sage("k3_14", "Little John", "Heute Nacht ist Heiligabend. Dann fliegen wir!")
+	await _blase.sage("k3_14", "Little John", "Morgen ist Heiligabend. Dann fliegen wir!")
 
 	# 6) Ende
 	Spielstand.speichere(3)
