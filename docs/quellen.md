@@ -23,6 +23,12 @@ Figurenblätter: erzeugt in der Gemini-App, Prompts in
 in der Sprechblase (`bilder/gesichter/`) sind aus den Ausdrucksblättern
 ausgeschnitten (`werkzeuge/gesichter.gd`).
 
+Alle Geräusche und die Musik sind im Projekt entstanden: `werkzeuge/toene.py`
+erzeugt sie aus Code (gezupfte Saiten, Flöte, Glocken, Rauschen). Die
+Melodien sind gemeinfrei: „Greensleeves“ (England, 16. Jh.), „Morgen
+kommt der Weihnachtsmann“ (Melodie aus Frankreich, 18. Jh.) und „Stille
+Nacht“ (Franz Xaver Gruber, 1818); die Schleichmusik der Burg ist neu.
+
 Bogenschießen und Werfen sind im Projekt entstanden: Die Arme führt
 `skripte/haende.gd` über Godots Arm-IK, Bogen, Pfeil und Schneeball
 baut das Skript selbst.

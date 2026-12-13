@@ -43,6 +43,8 @@ func _ready() -> void:
 	add_child(dorf)
 	dorf.baue(_gelaende)
 	_gelaende.bake_navigation_mesh(false)
+	Ton.schleife(self, "wind", -22.0)
+	Ton.musik("wald")
 	var args := OS.get_cmdline_user_args()
 	var weiter: Dictionary = Engine.get_meta(&"weiter", {})
 	if Engine.has_meta(&"weiter"):
@@ -69,6 +71,7 @@ func _ready() -> void:
 
 func _starte_kapitel(n: int) -> void:
 	_tageszeit(n)
+	Ton.musik(["wald", "wald", "wald", "burg", "heiligabend"][n])
 	var kapitel: Node = load("res://skripte/kapitel%d.gd" % n).new()
 	kapitel.name = "Kapitel"
 	kapitel.richte_ein(self, _figur)

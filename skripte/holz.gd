@@ -49,6 +49,7 @@ func _aufgehoben() -> void:
 		return
 	erledigt = true
 	collision_layer = 0
+	Ton.spiele("holz", -2.0)
 	gesammelt.emit(self)
 
 

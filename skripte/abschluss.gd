@@ -4,6 +4,7 @@ class_name Abschluss
 
 ## `knoepfe`: Liste aus [Text, Callable]; der erste Knopf ist grün.
 static func zeige(eltern: Node, titel: String, knoepfe: Array) -> void:
+	Ton.spiele("geschafft", -4.0, 0.0)
 	var ebene := CanvasLayer.new()
 	ebene.layer = 20
 	eltern.add_child(ebene)
@@ -49,6 +50,7 @@ static func zeige(eltern: Node, titel: String, knoepfe: Array) -> void:
 		for zustand in [&"normal", &"hover", &"pressed", &"focus"]:
 			knopf.add_theme_stylebox_override(zustand, stil)
 		knopf.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		knopf.pressed.connect(Ton.spiele.bind("klick", -6.0, 0.0))
 		knopf.pressed.connect(knoepfe[i][1])
 		spalte.add_child(knopf)
 	eltern.create_tween().tween_property(flaeche, "color:a", 0.55, 0.8)

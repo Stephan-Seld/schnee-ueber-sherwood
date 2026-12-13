@@ -31,6 +31,7 @@ func _ready() -> void:
 
 func schmelzen() -> void:
 	erledigt = true
+	Ton.spiele("zischen", -4.0)
 	collision_layer = 0
 	var dampf := CPUParticles3D.new()
 	dampf.amount = 40

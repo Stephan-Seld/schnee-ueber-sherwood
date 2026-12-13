@@ -86,6 +86,7 @@ func puste_auf(ort: Vector3) -> void:
 	vorn.y = 0.0
 	vorn = vorn.normalized()
 	var maul := global_position + vorn * 1.05 + Vector3.UP * 1.35
+	Ton.spiele("pusten", -2.0)
 	_feuer(maul, ort + Vector3.UP * 0.5)
 	await get_tree().create_timer(0.8).timeout
 	spiele(&"stehen")
@@ -119,6 +120,7 @@ func richte_aus(gier: float) -> void:
 
 ## Rutscht aus und plumpst in den Schnee; bleibt verdutzt sitzen.
 func plumpse() -> void:
+	Ton.spiele("rutschen", -3.0)
 	_folgt = null
 	_halt()
 	aufmerksam_ab = 0.0

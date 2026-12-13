@@ -32,6 +32,7 @@ var _pfeil_schuss := false  # Pfeil (nur Robin, nie auf Figuren) oder Schneeball
 var _wirft := false
 var _hinweg: Node3D  # dorthin geht die Figur, um etwas zu tun
 var _hinweg_aktion: Callable
+var _schritt_in := 0.0  # Sekunden bis zum nächsten Schrittgeräusch
 
 
 func _ready() -> void:
@@ -157,6 +158,10 @@ func _fliege(geschoss: Node3D, ankunft: Vector3, ziel: Ziel) -> void:
 	var pfeil := _pfeil_schuss
 	var bahn := func(t: float) -> Vector3:
 		return start.lerp(ankunft, t) + Vector3.UP * sin(PI * t) * bogen * weite
+	if pfeil:
+		Ton.spiele("bogen_los", -3.0)
+	else:
+		Ton.spiele("wurf", -6.0)
 	var tw := create_tween()
 	tw.tween_method(func(t: float) -> void:
 		var p: Vector3 = bahn.call(t)
@@ -164,6 +169,7 @@ func _fliege(geschoss: Node3D, ankunft: Vector3, ziel: Ziel) -> void:
 			geschoss.look_at(bahn.call(t + 0.01))
 		geschoss.global_position = p, 0.0, 1.0, dauer)
 	await tw.finished
+	Ton.spiele("treffer_holz" if pfeil else "puff", -4.0)
 	ziel.treffer(geschoss)
 
 
@@ -219,6 +225,10 @@ func _bewege_glieder() -> void:
 	if schnell > 0.2:
 		_bewegung.play(Figuren.bewegung(_bewegung, &"laufen"), 0.2)
 		_bewegung.speed_scale = clampf(schnell / JOGGEN_TEMPO, 0.6, 1.6)
+		_schritt_in -= get_physics_process_delta_time()
+		if _schritt_in <= 0.0:
+			_schritt_in = 0.34 / _bewegung.speed_scale
+			Ton.spiele("schritt", -13.0, 0.1)
 	else:
 		_bewegung.play(Figuren.bewegung(_bewegung, &"stehen"), 0.3)
 		_bewegung.speed_scale = 1.0

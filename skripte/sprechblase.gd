@@ -29,6 +29,7 @@ var _ruf_zaehler := 0
 func _ready() -> void:
 	layer = 10
 	_stimme = AudioStreamPlayer.new()
+	_stimme.finished.connect(Ton.stimme.bind(false))
 	add_child(_stimme)
 
 	var flaeche := Control.new()
@@ -137,8 +138,10 @@ func _zeige(kennung: String, sprecher: String, satz: String, mit_pfeil: bool) ->
 	if ResourceLoader.exists(pfad):
 		_stimme.stream = load(pfad)
 		_stimme.play()
+		Ton.stimme(true)
 	else:
 		_stimme.stop()
+		Ton.stimme(false)
 
 
 func _process(_delta: float) -> void:

@@ -184,6 +184,7 @@ func schiesse(ziel_welt: Vector3, abschuss: Callable) -> void:
 			"ziel_r": auf_sehne, "pol_r": auf_sehne - richtung * 0.3 - seitlich * 0.2 + Vector3(0, -0.3, 0)}, 0.32)
 	_lege_pfeil_auf()
 	_sehne_gezogen = true
+	Ton.spiele("bogen_ziehen", -8.0)
 	# Ziehen bis zur Wange, kurz halten.
 	await _fahre({"ziel_r": anker, "pol_r": anker - richtung * 0.5 - seitlich * 0.1 + Vector3(0, 0.04, 0)}, 0.45)
 	await _halte_an(0.22)
@@ -399,6 +400,7 @@ func werfe(ziel_welt: Vector3, buecken: Callable, abwurf: Callable, links := fal
 	_ball = Haende.schneeball()
 	_ball.top_level = true
 	add_child(_ball)
+	Ton.spiele("formen", -8.0)
 	await _halte_an(0.3)
 	var vorn := (_schulter_l + _schulter_r) / 2 + Vector3(0, -0.18, -0.28)
 	set(wurf, vorn + gespiegelt.call(Vector3(0.05, 0, 0)))

@@ -81,6 +81,7 @@ func treffer(geschoss: Node3D) -> void:
 			tw.tween_property(_scheibe, "rotation:x", winkel, 0.12)
 	elif art == Art.SACK:
 		geschoss.queue_free()
+		get_tree().create_timer(0.35).timeout.connect(Ton.spiele.bind("plumps"))
 		_seil_unten.visible = false
 		var tw := create_tween()
 		tw.tween_property(_sack, "position:y", 0.32, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
@@ -88,6 +89,7 @@ func treffer(geschoss: Node3D) -> void:
 	elif art == Art.WACHE:
 		geschoss.queue_free()
 	elif art == Art.SCHORNSTEIN:
+		Ton.spiele("geschenk", -3.0)
 		var tw := create_tween()
 		tw.tween_property(geschoss, "global_position", treffpunkt() - Vector3(0, 0.6, 0), 0.25)
 		tw.parallel().tween_property(geschoss, "scale", Vector3.ONE * 0.2, 0.25)

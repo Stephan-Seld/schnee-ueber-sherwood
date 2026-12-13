@@ -131,6 +131,7 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 
 
 func _waehle(wer: StringName) -> void:
+	Ton.spiele("klick", -6.0, 0.0)
 	if _fertig or wer == _wahl:
 		return
 	if _wahl != &"":
@@ -164,6 +165,7 @@ func _zuruecktreten(wer: StringName) -> void:
 
 
 func _starten() -> void:
+	Ton.spiele("klick", -6.0, 0.0)
 	if _fertig or _wahl == &"":
 		return
 	_fertig = true

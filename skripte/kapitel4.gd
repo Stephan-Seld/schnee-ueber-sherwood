@@ -30,6 +30,7 @@ var _schlitten: Node3D
 var _zuegel: MeshInstance3D
 var _funke: Node3D
 var _weihnachtsmann: Node3D
+var _schellen: AudioStreamPlayer
 var _mitfahrer: Node3D
 var _kreis_mitte := Vector3.ZERO
 var _kreis_radius := 11.0
@@ -110,6 +111,7 @@ func _ablauf() -> void:
 	_mitfahrer.position = Vector3(0, 0.15, 0.75)
 	_mitfahrer.setze_dich(0.0)
 	_funke.spiele(&"fliegen", 0.2)
+	_schellen = Ton.schleife(_schlitten, "schellen", -14.0)
 	var dorf: Dorf = _wald.get_node("Dorf")
 	_fliege_um(Dorf.MITTE, 11.0)
 	_ueberblick(Dorf.MITTE)
@@ -138,6 +140,9 @@ func _ablauf() -> void:
 	# 5) Landung im Burghof
 	await _abblenden()
 	_fliegt = false
+	if _schellen:
+		_schellen.queue_free()
+	Ton.musik("ende", 3.0)
 	_schlitten.global_position = HOF + Vector3(-1.2, -0.05, -4.2)
 	_schlitten.rotation.y = -PI / 2
 	_funke.global_position = HOF + Vector3(-2.2, 0, -1.2)

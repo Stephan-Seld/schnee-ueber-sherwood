@@ -76,6 +76,8 @@ func anzuenden() -> void:
 	_brennt = true
 	_flammen.emitting = true
 	create_tween().tween_property(_licht, "light_energy", 2.5, 0.6)
+	Ton.spiele("feuer_an")
+	Ton.schleife(self, "feuer", -12.0)
 
 
 func _process(_delta: float) -> void:
